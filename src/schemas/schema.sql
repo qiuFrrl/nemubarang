@@ -1,0 +1,137 @@
+-- 1. TABEL
+
+create table public.profiles (
+  id uuid primary key references auth.users(id) on delete cascade,
+  full_name text not null default '',
+  phone varchar,
+  role text not null default 'user' check (role in ('user','admin')),
+  created_at timestamptz not null default now()
+);
+
+create table public.items (
+  id bigint generated always as identity primary key,
+  finder_id uuid not null default auth.uid() references public.profiles(id) on delete cascade,
+  title varchar not null,
+  description text,
+  type text not null default 'found' check (type in ('found','lost')),
+  kategori text not null default 'lainnya'
+    check (kategori in ('elektronik','dokumen','tas','dompet','pakaian','kunci','lainnya')),
+  location text,
+  event_date date,
+  image_url text,
+  verification_question text,
+  status text not null default 'open' check (status in ('open','claimed','returned')),
+  created_at timestamptz not null default now()
+);
+
+create table public.claims (
+  id bigint generated always as identity primary key,
+  item_id bigint not null references public.items(id) on delete cascade,
+  claimant_id uuid not null default auth.uid() references public.profiles(id) on delete cascade,
+  message text not null,
+  status text not null default 'pending' check (status in ('pending','approved','rejected')),
+  admin_note text,
+  created_at timestamptz not null default now()
+);
+
+-- 2. FUNGSI DAN TRIGGER
+
+-- Cek apakah user yang login adalah admin
+create or replace function public.is_admin()
+returns boolean language sql security definer stable set search_path = '' as $$
+  select exists (
+    select 1 from public.profiles where id = auth.uid() and role = 'admin'
+  );
+$$;
+
+-- Buat profil otomatis saat user mendaftar
+create or replace function public.handle_new_user()
+returns trigger language plpgsql security definer set search_path = '' as $$
+begin
+  insert into public.profiles (id, full_name)
+  values (new.id, coalesce(new.raw_user_meta_data->>'full_name', ''));
+  return new;
+end;
+$$;
+
+create trigger on_auth_user_created
+after insert on auth.users
+for each row execute function public.handle_new_user();
+
+-- Profil untuk user yang sudah terdaftar sebelum trigger ada
+insert into public.profiles (id)
+select id from auth.users
+on conflict do nothing;
+
+-- 3. ROW LEVEL SECURITY DAN GRANT
+
+alter table public.profiles enable row level security;
+alter table public.items enable row level security;
+alter table public.claims enable row level security;
+
+grant select, insert, update, delete
+  on public.profiles, public.items, public.claims to authenticated;
+
+-- ---- profiles ----
+create policy "profiles_select" on public.profiles for select to authenticated
+  using (id = auth.uid() or public.is_admin());
+
+create policy "profiles_update_own" on public.profiles for update to authenticated
+  using (id = auth.uid())
+  with check (
+    id = auth.uid()
+    and role = (select p.role from public.profiles p where p.id = auth.uid())
+  );
+
+create policy "profiles_update_admin" on public.profiles for update to authenticated
+  using (public.is_admin()) with check (public.is_admin());
+
+create policy "profiles_delete_admin" on public.profiles for delete to authenticated
+  using (public.is_admin());
+
+-- ---- items ----
+create policy "items_select" on public.items for select to authenticated
+  using (true);
+
+create policy "items_insert" on public.items for insert to authenticated
+  with check (finder_id = auth.uid());
+
+create policy "items_update" on public.items for update to authenticated
+  using (finder_id = auth.uid() or public.is_admin())
+  with check (finder_id = auth.uid() or public.is_admin());
+
+create policy "items_delete" on public.items for delete to authenticated
+  using (finder_id = auth.uid() or public.is_admin());
+
+-- ---- claims ----
+create policy "claims_select" on public.claims for select to authenticated
+  using (claimant_id = auth.uid() or public.is_admin());
+
+create policy "claims_insert" on public.claims for insert to authenticated
+  with check (
+    claimant_id = auth.uid()
+    and status = 'pending'
+    and not exists (
+      select 1 from public.items i
+      where i.id = item_id and i.finder_id = auth.uid()
+    )
+  );
+
+create policy "claims_update_own" on public.claims for update to authenticated
+  using (claimant_id = auth.uid() and status = 'pending')
+  with check (claimant_id = auth.uid() and status = 'pending');
+
+create policy "claims_update_admin" on public.claims for update to authenticated
+  using (public.is_admin()) with check (public.is_admin());
+
+create policy "claims_delete" on public.claims for delete to authenticated
+  using ((claimant_id = auth.uid() and status = 'pending') or public.is_admin());
+
+-- 4. STORAGE (foto barang)
+
+insert into storage.buckets (id, name, public)
+values ('item-photos', 'item-photos', true)
+on conflict do nothing;
+
+create policy "photos_upload" on storage.objects for insert to authenticated
+  with check (bucket_id = 'item-photos');
