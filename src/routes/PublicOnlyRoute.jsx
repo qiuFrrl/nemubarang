@@ -1,20 +1,8 @@
-import { Navigate, Outlet } from 'react-router-dom';
-import { useAuth } from '../hooks/useAuth';
-import LoadingSpinner from '../components/ui/LoadingSpinner';
+import { Navigate, Outlet } from 'react-router-dom'
+import { useAuth } from '../context/AuthContext'
 
-const PublicOnlyRoute = () => {
-  const { user, loading } = useAuth();
-
-  if (loading) {
-    return <LoadingSpinner />;
-  }
-
-  if (user) {
-    return <Navigate to="/dashboard" replace />;
-  }
-
-  return <Outlet />;
-};
-
-export default PublicOnlyRoute;
-
+export default function PublicOnlyRoute() {
+  const { user, loading } = useAuth()
+  if (loading) return <p className="p-6 text-center">Memuat...</p>
+  return user ? <Navigate to="/" replace /> : <Outlet />
+}

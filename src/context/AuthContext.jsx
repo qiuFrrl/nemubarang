@@ -47,7 +47,7 @@ export function AuthProvider({ children }) {
     profile,
     isAdmin: profile?.role === 'admin',
     loading,
-    signUp,
+    signUp, 
     signIn,
     signOut,
   }
