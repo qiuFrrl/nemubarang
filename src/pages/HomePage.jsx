@@ -36,7 +36,7 @@ const HomePage = () => {
             </p>
             <div className="mt-10 flex flex-col items-center gap-4 sm:flex-row sm:justify-center">
               <Link to="/register">
-                <Button className="bg-white text-blue-700 hover:bg-blue-50 focus:ring-white px-6 py-3 text-base">
+                <Button className="bg-orange-500 text-blue-700 hover:bg-orange-700 focus:ring-white px-6 py-3 text-base">
                   Mulai Sekarang
                 </Button>
               </Link>
