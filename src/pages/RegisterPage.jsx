@@ -21,9 +21,9 @@ const RegisterPage = () => {
     resolver: zodResolver(registerSchema),
   })
 
-  const onSubmit = async ({ fullName, email, password }) => {
+  const onSubmit = async ({ fullName, email, phone, password }) => {
     setServerError('')
-    const { error } = await signUp({ email, password, fullName })
+    const { error } = await signUp({ email, password, fullName, phone })
     if (error) return setServerError(error.message ?? 'Gagal mendaftar. Silakan coba lagi.')
     navigate('/dashboard')
   }
@@ -65,6 +65,15 @@ const RegisterPage = () => {
             placeholder="nama@email.com"
             register={register('email')}
             error={errors.email?.message}
+          />
+
+          <Input
+            label="Nomor Telepon"
+            id="phone"
+            type="tel"
+            placeholder="08123456789"
+            register={register('phone')}
+            error={errors.phone?.message}
           />
 
           <Input
