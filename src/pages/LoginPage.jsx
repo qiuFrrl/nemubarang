@@ -1,87 +1,50 @@
-import { useState } from 'react';
-import { useForm } from 'react-hook-form';
-import { zodResolver } from '@hookform/resolvers/zod';
-import { Link, useNavigate } from 'react-router-dom';
-import { useAuth } from '../hooks/useAuth';
-import { loginSchema } from '../schemas/authSchema';
-import Input from '../components/ui/Input';
-import Button from '../components/ui/Button';
-import { LogIn } from 'lucide-react';
+import { useState } from 'react'
+import { useForm } from 'react-hook-form'
+import { zodResolver } from '@hookform/resolvers/zod'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
+import { loginSchema } from '../schemas/authSchema'
+import { useAuth } from '../context/AuthContext'
 
-const LoginPage = () => {
-  const { signIn } = useAuth();
-  const navigate = useNavigate();
-  const [serverError, setServerError] = useState('');
-  const [isSubmitting, setIsSubmitting] = useState(false);
+export default function LoginPage() {
+  const { signIn } = useAuth()
+  const navigate = useNavigate()
+  const location = useLocation()
+  const redirectTo = location.state?.from?.pathname ?? '/'
+  const [serverError, setServerError] = useState('')
 
   const {
     register,
     handleSubmit,
-    formState: { errors },
-  } = useForm({
-    resolver: zodResolver(loginSchema),
-  });
+    reset,
+    formState: { errors, isSubmitting },
+  } = useForm({ resolver: zodResolver(loginSchema) })
 
-  const onSubmit = async ({ email, password }) => {
-    try {
-      setServerError('');
-      setIsSubmitting(true);
-      await signIn(email, password);
-      navigate('/dashboard');
-    } catch (error) {
-      setServerError(error.message ?? 'Gagal masuk. Silakan coba lagi.');
-    } finally {
-      setIsSubmitting(false);
-    }
-  };
+  const onSubmit = async (values) => {
+    setServerError('')
+    const { error } = await signIn(values)
+    if (error) return setServerError('Email atau password salah')
+    reset()
+    navigate(redirectTo, { replace: true })
+  }
 
   return (
-    <div className="flex min-h-[70vh] items-center justify-center px-4 py-12">
-      <div className="w-full max-w-md rounded-xl border border-gray-200 bg-white p-8 shadow-sm">
-        <div className="text-center">
-          <LogIn className="mx-auto h-10 w-10 text-blue-600" />
-          <h1 className="mt-4 text-2xl font-bold text-gray-900">Masuk ke Akun</h1>
-          <p className="mt-2 text-sm text-gray-500">
-            Belum punya akun?{' '}
-            <Link to="/register" className="text-blue-600 hover:underline">
-              Daftar di sini
-            </Link>
-          </p>
+    <div className="mx-auto mt-16 max-w-sm rounded-xl border p-6 shadow-sm">
+      <h1 className="mb-4 text-2xl font-bold">Masuk</h1>
+      <form onSubmit={handleSubmit(onSubmit)} className="space-y-3">
+        <div>
+          <input {...register('email')} placeholder="Email" className="w-full rounded border p-2" />
+          {errors.email && <p className="text-sm text-red-600">{errors.email.message}</p>}
         </div>
-
-        {serverError && (
-          <div className="mt-4 rounded-lg bg-red-50 p-3 text-sm text-red-700">
-            {serverError}
-          </div>
-        )}
-
-        <form onSubmit={handleSubmit(onSubmit)} className="mt-6 flex flex-col gap-4">
-          <Input
-            label="Email"
-            id="email"
-            type="email"
-            placeholder="nama@email.com"
-            register={register('email')}
-            error={errors.email?.message}
-          />
-
-          <Input
-            label="Password"
-            id="password"
-            type="password"
-            placeholder="Masukkan password"
-            register={register('password')}
-            error={errors.password?.message}
-          />
-
-          <Button type="submit" disabled={isSubmitting} className="mt-2 w-full">
-            {isSubmitting ? 'Memproses...' : 'Masuk'}
-          </Button>
-        </form>
-      </div>
+        <div>
+          <input type="password" {...register('password')} placeholder="Password" className="w-full rounded border p-2" />
+          {errors.password && <p className="text-sm text-red-600">{errors.password.message}</p>}
+        </div>
+        {serverError && <p className="text-sm text-red-600">{serverError}</p>}
+        <button disabled={isSubmitting} className="w-full rounded bg-blue-600 p-2 text-white disabled:opacity-50">
+          {isSubmitting ? 'Memproses...' : 'Masuk'}
+        </button>
+      </form>
+      <p className="mt-3 text-sm">Belum punya akun? <Link to="/register" className="text-blue-600">Daftar</Link></p>
     </div>
-  );
-};
-
-export default LoginPage;
-
+  )
+}
