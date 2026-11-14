@@ -1,113 +1,62 @@
-import { createContext, useState, useEffect, useMemo, useCallback } from 'react';
-import { supabase } from '../lib/supabaseClient';
+import { createContext, useContext, useEffect, useState } from 'react'
+import { supabase } from '../lib/supabaseClient'
 
-export const AuthContext = createContext(null);
+const AuthContext = createContext(null)
 
-export const AuthProvider = ({ children }) => {
-  const [user, setUser] = useState(null);
-  const [userRole, setUserRole] = useState(null);
-  const [loading, setLoading] = useState(true);
+export function AuthProvider({ children }) {
+  const [session, setSession] = useState(null)
+  const [profile, setProfile] = useState(null)
+  const [loading, setLoading] = useState(true)
 
-  const fetchUserRole = useCallback(async (userId) => {
-    try {
-      const { data, error } = await supabase
-        .from('profiles')
-        .select('role')
-        .eq('id', userId)
-        .single();
-
-      if (error) {
-        console.error('Error fetching user role:', error.message);
-        setUserRole(null);
-        return;
-      }
-
-      setUserRole(data?.role ?? null);
-    } catch (err) {
-      console.error('Unexpected error fetching role:', err);
-      setUserRole(null);
-    }
-  }, []);
+  const fetchProfile = async (userId) => {
+    const { data, error } = await supabase
+      .from('profiles')
+      .select('*')
+      .eq('id', userId)
+      .single()
+    if (!error) setProfile(data)
+  }
 
   useEffect(() => {
-    const initializeAuth = async () => {
-      const { data: { session } } = await supabase.auth.getSession();
+    supabase.auth.getSession().then(({ data }) => {
+      setSession(data.session)
+      if (data.session) fetchProfile(data.session.user.id)
+      setLoading(false)
+    })
 
-      if (session?.user) {
-        setUser(session.user);
-        await fetchUserRole(session.user.id);
-      }
+    const { data: listener } = supabase.auth.onAuthStateChange((_event, newSession) => {
+      setSession(newSession)
+      if (newSession) fetchProfile(newSession.user.id)
+      else setProfile(null)
+    })
 
-      setLoading(false);
-    };
+    return () => listener.subscription.unsubscribe()
+  }, [])
 
-    initializeAuth();
+  const signUp = ({ email, password, fullName }) =>
+    supabase.auth.signUp({ email, password, options: { data: { full_name: fullName } } })
 
-    const { data: { subscription } } = supabase.auth.onAuthStateChange(
-      async (_event, session) => {
-        const currentUser = session?.user ?? null;
-        setUser(currentUser);
+  const signIn = ({ email, password }) =>
+    supabase.auth.signInWithPassword({ email, password })
 
-        if (currentUser) {
-          await fetchUserRole(currentUser.id);
-        } else {
-          setUserRole(null);
-        }
+  const signOut = () => supabase.auth.signOut()
 
-        setLoading(false);
-      },
-    );
+  const value = {
+    session,
+    user: session?.user ?? null,
+    profile,
+    isAdmin: profile?.role === 'admin',
+    loading,
+    signUp,
+    signIn,
+    signOut,
+  }
 
-    return () => subscription.unsubscribe();
-  }, [fetchUserRole]);
+  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
+}
 
-  const signUp = useCallback(async (email, password, role = 'pencari') => {
-    const { data, error } = await supabase.auth.signUp({
-      email,
-      password,
-      options: {
-        data: { role },
-      },
-    });
-
-    if (error) throw error;
-    return data;
-  }, []);
-
-  const signIn = useCallback(async (email, password) => {
-    const { data, error } = await supabase.auth.signInWithPassword({
-      email,
-      password,
-    });
-
-    if (error) throw error;
-    return data;
-  }, []);
-
-  const signOut = useCallback(async () => {
-    const { error } = await supabase.auth.signOut();
-    if (error) throw error;
-
-    setUser(null);
-    setUserRole(null);
-  }, []);
-
-  const contextValue = useMemo(
-    () => ({
-      user,
-      userRole,
-      loading,
-      signUp,
-      signIn,
-      signOut,
-    }),
-    [user, userRole, loading, signUp, signIn, signOut],
-  );
-
-  return (
-    <AuthContext.Provider value={contextValue}>
-      {children}
-    </AuthContext.Provider>
-  );
-};
-
+export const useAuth = () => {
+  const ctx = useContext(AuthContext)
+  if (!ctx) throw new Error('useAuth harus dipakai di dalam AuthProvider')
+  return ctx
+}
