@@ -1,31 +1,29 @@
-import { Link, useNavigate } from 'react-router-dom';
-import { useAuth } from '../../hooks/useAuth';
-import { Search, LogOut, LogIn, UserPlus, LayoutDashboard } from 'lucide-react';
-import Button from '../ui/Button';
+import { Link, useNavigate } from 'react-router-dom'
+import { useAuth } from '../../context/AuthContext'
+import { Search, LogOut, LogIn, UserPlus, LayoutDashboard } from 'lucide-react'
+import Button from '../ui/Button'
 
 const Navbar = () => {
-  const { user, userRole, signOut } = useAuth();
-  const navigate = useNavigate();
+  const { user, userRole, signOut } = useAuth()
+  const navigate = useNavigate()
 
   const handleSignOut = async () => {
     try {
-      await signOut();
-      navigate('/');
+      await signOut()
+      navigate('/')
     } catch (error) {
-      console.error('Sign-out error:', error.message);
+      console.error('Sign-out error:', error.message)
     }
-  };
+  }
 
   return (
     <nav className="sticky top-0 z-50 border-b border-gray-200 bg-white/80 backdrop-blur-md">
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
-        {/* Logo */}
         <Link to="/" className="flex items-center gap-2 text-xl font-bold text-blue-600">
           <Search className="h-6 w-6" />
           <span>NemuBarang</span>
         </Link>
 
-        {/* Navigation */}
         <div className="flex items-center gap-3">
           {user ? (
             <>
@@ -74,8 +72,7 @@ const Navbar = () => {
         </div>
       </div>
     </nav>
-  );
-};
+  )
+}
 
-export default Navbar;
-
+export default Navbar

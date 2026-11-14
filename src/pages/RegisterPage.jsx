@@ -1,42 +1,32 @@
-import { useState } from 'react';
-import { useForm } from 'react-hook-form';
-import { zodResolver } from '@hookform/resolvers/zod';
-import { Link, useNavigate } from 'react-router-dom';
-import { useAuth } from '../hooks/useAuth';
-import { registerSchema } from '../schemas/authSchema';
-import Input from '../components/ui/Input';
-import Button from '../components/ui/Button';
-import { UserPlus } from 'lucide-react';
+import { useState } from 'react'
+import { useForm } from 'react-hook-form'
+import { zodResolver } from '@hookform/resolvers/zod'
+import { Link, useNavigate } from 'react-router-dom'
+import { useAuth } from '../context/AuthContext'
+import { registerSchema } from '../schemas/authSchema'
+import Input from '../components/ui/Input'
+import Button from '../components/ui/Button'
+import { UserPlus } from 'lucide-react'
 
 const RegisterPage = () => {
-  const { signUp } = useAuth();
-  const navigate = useNavigate();
-  const [serverError, setServerError] = useState('');
-  const [isSubmitting, setIsSubmitting] = useState(false);
+  const { signUp } = useAuth()
+  const navigate = useNavigate()
+  const [serverError, setServerError] = useState('')
 
   const {
     register,
     handleSubmit,
-    formState: { errors },
+    formState: { errors, isSubmitting },
   } = useForm({
     resolver: zodResolver(registerSchema),
-    defaultValues: {
-      role: 'pencari',
-    },
-  });
+  })
 
-  const onSubmit = async ({ email, password, role }) => {
-    try {
-      setServerError('');
-      setIsSubmitting(true);
-      await signUp(email, password, role);
-      navigate('/dashboard');
-    } catch (error) {
-      setServerError(error.message ?? 'Gagal mendaftar. Silakan coba lagi.');
-    } finally {
-      setIsSubmitting(false);
-    }
-  };
+  const onSubmit = async ({ fullName, email, password }) => {
+    setServerError('')
+    const { error } = await signUp({ email, password, fullName })
+    if (error) return setServerError(error.message ?? 'Gagal mendaftar. Silakan coba lagi.')
+    navigate('/dashboard')
+  }
 
   return (
     <div className="flex min-h-[70vh] items-center justify-center px-4 py-12">
@@ -59,6 +49,15 @@ const RegisterPage = () => {
         )}
 
         <form onSubmit={handleSubmit(onSubmit)} className="mt-6 flex flex-col gap-4">
+          <Input
+            label="Nama Lengkap"
+            id="fullName"
+            type="text"
+            placeholder="Masukkan nama lengkap"
+            register={register('fullName')}
+            error={errors.fullName?.message}
+          />
+
           <Input
             label="Email"
             id="email"
@@ -86,32 +85,13 @@ const RegisterPage = () => {
             error={errors.confirmPassword?.message}
           />
 
-          {/* Role selector */}
-          <div className="flex flex-col gap-1.5">
-            <label htmlFor="role" className="text-sm font-medium text-gray-700">
-              Daftar sebagai
-            </label>
-            <select
-              id="role"
-              className="rounded-lg border border-gray-300 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
-              {...register('role')}
-            >
-              <option value="pencari">Pencari (mencari barang hilang)</option>
-              <option value="penemu">Penemu (melaporkan barang temuan)</option>
-            </select>
-            {errors.role && (
-              <p className="text-xs text-red-600">{errors.role.message}</p>
-            )}
-          </div>
-
           <Button type="submit" disabled={isSubmitting} className="mt-2 w-full">
             {isSubmitting ? 'Memproses...' : 'Daftar'}
           </Button>
         </form>
       </div>
     </div>
-  );
-};
+  )
+}
 
-export default RegisterPage;
-
+export default RegisterPage

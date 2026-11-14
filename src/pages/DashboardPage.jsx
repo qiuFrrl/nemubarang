@@ -1,14 +1,30 @@
-import { useAuth } from '../hooks/useAuth';
-import { Package, Eye, ClipboardList } from 'lucide-react';
+import { useAuth } from '../context/AuthContext'
+import { Package, Eye, ClipboardList } from 'lucide-react'
 
 const roleLabels = {
-  pencari: 'Pencari',
-  penemu: 'Penemu',
+  user: 'User',
   admin: 'Admin',
-};
+}
+
+const DashboardCard = ({ icon: Icon, title, value, description }) => {
+  return (
+    <div className="rounded-xl border border-gray-200 bg-white p-6 shadow-sm">
+      <div className="flex items-center gap-3">
+        <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-blue-100">
+          <Icon className="h-5 w-5 text-blue-600" />
+        </div>
+        <div>
+          <p className="text-sm text-gray-500">{title}</p>
+          <p className="text-2xl font-bold text-gray-900">{value}</p>
+        </div>
+      </div>
+      <p className="mt-3 text-sm text-gray-600">{description}</p>
+    </div>
+  )
+}
 
 const DashboardPage = () => {
-  const { user, userRole } = useAuth();
+  const { user, userRole } = useAuth()
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
@@ -18,7 +34,7 @@ const DashboardPage = () => {
           Selamat datang, <span className="font-medium">{user?.email}</span>!
           Kamu login sebagai{' '}
           <span className="rounded-full bg-blue-100 px-2.5 py-0.5 text-xs font-medium text-blue-700">
-            {roleLabels[userRole] ?? userRole}
+            {roleLabels[userRole] ?? userRole ?? 'User'}
           </span>
         </p>
       </div>
@@ -44,25 +60,7 @@ const DashboardPage = () => {
         />
       </div>
     </div>
-  );
-};
+  )
+}
 
-const DashboardCard = ({ icon: Icon, title, value, description }) => {
-  return (
-    <div className="rounded-xl border border-gray-200 bg-white p-6 shadow-sm">
-      <div className="flex items-center gap-3">
-        <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-blue-100">
-          <Icon className="h-5 w-5 text-blue-600" />
-        </div>
-        <div>
-          <p className="text-sm text-gray-500">{title}</p>
-          <p className="text-2xl font-bold text-gray-900">{value}</p>
-        </div>
-      </div>
-      <p className="mt-3 text-sm text-gray-600">{description}</p>
-    </div>
-  );
-};
-
-export default DashboardPage;
-
+export default DashboardPage

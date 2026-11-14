@@ -3,7 +3,7 @@ import { supabase } from '../lib/supabaseClient'
 
 const AuthContext = createContext(null)
 
-export function AuthProvider({ children }) {
+export const AuthProvider = ({ children }) => {
   const [session, setSession] = useState(null)
   const [profile, setProfile] = useState(null)
   const [loading, setLoading] = useState(true)
@@ -45,9 +45,10 @@ export function AuthProvider({ children }) {
     session,
     user: session?.user ?? null,
     profile,
+    userRole: profile?.role ?? null,
     isAdmin: profile?.role === 'admin',
     loading,
-    signUp, 
+    signUp,
     signIn,
     signOut,
   }
