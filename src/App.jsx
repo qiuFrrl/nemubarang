@@ -8,6 +8,8 @@ import LoginPage from './pages/LoginPage'
 import RegisterPage from './pages/RegisterPage'
 import DashboardPage from './pages/DashboardPage'
 import AdminDashboardPage from './pages/AdminDashboardPage'
+import AdminClaimsPage from './pages/AdminClaimsPage'
+import AdminUsersPage from './pages/AdminUsersPage'
 import ItemsPage from './pages/ItemsPage'
 import ItemDetailPage from './pages/ItemDetailPage'
 import CreateItemPage from './pages/CreateItemPage'
@@ -36,6 +38,8 @@ const App = () => {
 
           <Route element={<RoleRoute allowedRoles={['admin']} />}>
             <Route path="/admin" element={<AdminDashboardPage />} />
+            <Route path="/admin/claims" element={<AdminClaimsPage />} />
+            <Route path="/admin/users" element={<AdminUsersPage />} />
           </Route>
         </Route>
 
