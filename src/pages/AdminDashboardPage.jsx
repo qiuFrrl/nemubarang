@@ -15,7 +15,7 @@ const AdminDashboardPage = () => {
           icon={FileText}
           title="Total Laporan"
           value="0"
-          description="Laporan yang perlu diverifikasi"
+          description="Laporan yang diterima"
         />
         <AdminCard
           icon={Users}
