@@ -15,6 +15,7 @@ import ItemDetailPage from './pages/ItemDetailPage'
 import CreateItemPage from './pages/CreateItemPage'
 import EditItemPage from './pages/EditItemPage'
 import MyClaimsPage from './pages/MyClaimsPage'
+import ProfilePage from './pages/ProfilePage'
 import NotFoundPage from './pages/NotFoundPage'
 
 const App = () => {
@@ -35,6 +36,7 @@ const App = () => {
           <Route path="/items/create" element={<CreateItemPage />} />
           <Route path="/items/:id/edit" element={<EditItemPage />} />
           <Route path="/my-claims" element={<MyClaimsPage />} />
+          <Route path="/profile" element={<ProfilePage />} />
 
           <Route element={<RoleRoute allowedRoles={['admin']} />}>
             <Route path="/admin" element={<AdminDashboardPage />} />

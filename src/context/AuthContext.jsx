@@ -57,6 +57,7 @@ export const AuthProvider = ({ children }) => {
     userRole: profile?.role ?? null,
     isAdmin: profile?.role === 'admin',
     loading,
+    fetchProfile,
     signUp,
     signIn,
     signOut,
