@@ -1,6 +1,6 @@
 import { Link, NavLink, useNavigate } from 'react-router-dom'
 import { useAuth } from '../../context/AuthContext'
-import { Search, LogOut, LogIn, UserPlus, LayoutDashboard, Package, Menu, X } from 'lucide-react'
+import { Search, LogOut, LogIn, UserPlus, LayoutDashboard, Package, ClipboardList, Menu, X } from 'lucide-react'
 import Button from '../ui/Button'
 import { useState } from 'react'
 
@@ -45,6 +45,11 @@ const Navbar = () => {
               <NavLink to="/dashboard" className={navLinkClass}>
                 <LayoutDashboard className="h-4 w-4" />
                 Dashboard
+              </NavLink>
+
+              <NavLink to="/my-claims" className={navLinkClass}>
+                <ClipboardList className="h-4 w-4" />
+                Klaim Saya
               </NavLink>
 
               {userRole === 'admin' && (
@@ -102,6 +107,11 @@ const Navbar = () => {
                 <NavLink to="/dashboard" className={navLinkClass} onClick={closeMobileMenu}>
                   <LayoutDashboard className="h-4 w-4" />
                   Dashboard
+                </NavLink>
+
+                <NavLink to="/my-claims" className={navLinkClass} onClick={closeMobileMenu}>
+                  <ClipboardList className="h-4 w-4" />
+                  Klaim Saya
                 </NavLink>
 
                 {userRole === 'admin' && (
