@@ -16,6 +16,7 @@ import {
 } from 'lucide-react'
 import Button from '../components/ui/Button'
 import LoadingSpinner from '../components/ui/LoadingSpinner'
+import WeatherWidget from '../components/common/WeatherWidget'
 
 const roleLabels = {
   user: 'User',
@@ -190,6 +191,11 @@ const DashboardPage = () => {
             Laporkan Barang
           </Button>
         </Link>
+      </div>
+
+      {/* Weather Widget */}
+      <div className="mb-8">
+        <WeatherWidget />
       </div>
 
       {/* Stats Cards */}

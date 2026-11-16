@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import { Search, MapPin, ShieldCheck } from 'lucide-react';
 import Button from '../components/ui/Button';
+import WeatherWidget from '../components/common/WeatherWidget';
 
 const features = [
   {
@@ -49,6 +50,11 @@ const HomePage = () => {
           </div>
         </div>
       </section>
+
+      {/* Weather Widget */}
+      <div className="-mt-8 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <WeatherWidget />
+      </div>
 
       {/* Features */}
       <section className="py-20">
