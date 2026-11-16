@@ -10,6 +10,8 @@ import DashboardPage from './pages/DashboardPage'
 import AdminDashboardPage from './pages/AdminDashboardPage'
 import ItemsPage from './pages/ItemsPage'
 import ItemDetailPage from './pages/ItemDetailPage'
+import CreateItemPage from './pages/CreateItemPage'
+import EditItemPage from './pages/EditItemPage'
 import NotFoundPage from './pages/NotFoundPage'
 
 const App = () => {
@@ -27,6 +29,8 @@ const App = () => {
 
         <Route element={<ProtectedRoute />}>
           <Route path="/dashboard" element={<DashboardPage />} />
+          <Route path="/items/create" element={<CreateItemPage />} />
+          <Route path="/items/:id/edit" element={<EditItemPage />} />
 
           <Route element={<RoleRoute allowedRoles={['admin']} />}>
             <Route path="/admin" element={<AdminDashboardPage />} />

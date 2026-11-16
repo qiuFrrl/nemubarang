@@ -10,6 +10,7 @@ import {
   Filter,
   RefreshCw,
   Eye,
+  Plus,
 } from 'lucide-react'
 import Button from '../components/ui/Button'
 import LoadingSpinner from '../components/ui/LoadingSpinner'
@@ -121,11 +122,19 @@ const ItemsPage = () => {
   return (
     <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
       {/* Page Header */}
-      <div className="mb-8">
-        <h1 className="text-3xl font-bold text-gray-900">Daftar Barang</h1>
-        <p className="mt-2 text-gray-600">
-          Cari dan temukan barang yang hilang atau ditemukan di sekitar kampus.
-        </p>
+      <div className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <h1 className="text-3xl font-bold text-gray-900">Daftar Barang</h1>
+          <p className="mt-2 text-gray-600">
+            Cari dan temukan barang yang hilang atau ditemukan di sekitar kampus.
+          </p>
+        </div>
+        <Link to="/items/create">
+          <Button className="w-full sm:w-auto">
+            <Plus className="h-4 w-4" />
+            Laporkan Barang
+          </Button>
+        </Link>
       </div>
 
       {/* Search & Filters */}

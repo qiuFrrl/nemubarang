@@ -17,6 +17,7 @@ import {
   RefreshCw,
   User,
   Clock,
+  Pencil,
 } from 'lucide-react'
 import Button from '../components/ui/Button'
 import LoadingSpinner from '../components/ui/LoadingSpinner'
@@ -54,7 +55,7 @@ const formatDate = (dateStr) => {
 const ItemDetailPage = () => {
   const { id } = useParams()
   const navigate = useNavigate()
-  const { user } = useAuth()
+  const { user, isAdmin } = useAuth()
 
   const [item, setItem] = useState(null)
   const [finderName, setFinderName] = useState(null)
@@ -307,10 +308,28 @@ const ItemDetailPage = () => {
               </Link>
             </div>
           ) : isOwnItem ? (
-            <div className="rounded-xl border border-gray-200 bg-gray-50 p-5 text-center">
+            <div className="rounded-xl border border-gray-200 bg-gray-50 p-5 text-center space-y-3">
               <p className="text-sm text-gray-500">
                 Ini adalah barang yang kamu laporkan sendiri.
               </p>
+              <Link to={`/items/${id}/edit`}>
+                <Button variant="outline" className="w-full">
+                  <Pencil className="h-4 w-4" />
+                  Ubah Laporan
+                </Button>
+              </Link>
+            </div>
+          ) : isAdmin ? (
+            <div className="rounded-xl border border-blue-200 bg-blue-50 p-5 text-center space-y-3">
+              <p className="text-sm text-blue-700">
+                Kamu melihat barang ini sebagai <strong>Admin</strong>.
+              </p>
+              <Link to={`/items/${id}/edit`}>
+                <Button variant="outline" className="w-full">
+                  <Pencil className="h-4 w-4" />
+                  Kelola / Ubah Barang (Admin)
+                </Button>
+              </Link>
             </div>
           ) : item.status !== 'open' ? (
             <div className="rounded-xl border border-yellow-200 bg-yellow-50 p-5 text-center">
