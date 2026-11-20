@@ -78,6 +78,7 @@ const DashboardPage = () => {
   })
   const [recentItems, setRecentItems] = useState([])
   const [recentClaims, setRecentClaims] = useState([])
+  const [poskoUpdate, setPoskoUpdate] = useState(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState(null)
 
@@ -86,7 +87,7 @@ const DashboardPage = () => {
     setError(null)
 
     try {
-      const [lostRes, foundRes, claimsRes, itemsRes, claimsListRes] = await Promise.all([
+      const [lostRes, foundRes, claimsRes, itemsRes, claimsListRes, poskoUpdateRes] = await Promise.all([
         supabase
           .from('items')
           .select('id', { count: 'exact', head: true })
@@ -114,6 +115,15 @@ const DashboardPage = () => {
           .eq('claimant_id', user.id)
           .order('created_at', { ascending: false })
           .limit(5),
+        supabase
+          .from('items')
+          .select('id, title')
+          .eq('finder_id', user.id)
+          .eq('type', 'lost')
+          .eq('status', 'claimed')
+          .order('created_at', { ascending: false })
+          .limit(1)
+          .maybeSingle(),
       ])
 
       if (lostRes.error) throw lostRes.error
@@ -128,6 +138,7 @@ const DashboardPage = () => {
 
       setRecentItems(itemsRes.data ?? [])
       setRecentClaims(claimsListRes.data ?? [])
+      setPoskoUpdate(poskoUpdateRes.data ?? null)
     } catch (err) {
       setError(err.message || 'Gagal memuat data dashboard.')
     } finally {
@@ -221,6 +232,29 @@ const DashboardPage = () => {
               className="!bg-emerald-700 hover:!bg-emerald-800 shrink-0 self-start sm:self-center"
             >
               Buka Detail Klaim
+              <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            </Button>
+          </div>
+        </div>
+      )}
+
+      {poskoUpdate && (
+        <div className="mb-8 rounded-2xl border-2 border-blue-500 bg-blue-50/80 p-5 sm:p-6 shadow-sm">
+          <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+            <div className="flex items-start gap-3.5">
+              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-blue-600 text-white shadow-sm">
+                <PackageCheck className="h-6 w-6" aria-hidden="true" />
+              </div>
+              <div>
+                <span className="inline-flex rounded-full bg-blue-100 px-2.5 py-0.5 text-xs font-bold text-blue-800">Barang ditemukan</span>
+                <h2 className="mt-1 text-base font-bold text-gray-900 sm:text-lg">Barangmu sudah diterima di Posko Satpam</h2>
+                <p className="mt-1 text-sm leading-relaxed text-blue-900">
+                  <strong>{poskoUpdate.title}</strong> sudah dikonfirmasi petugas. Datang ke Posko Satpam UNSRI untuk proses pengambilan.
+                </p>
+              </div>
+            </div>
+            <Button to={`/items/${poskoUpdate.id}`} className="shrink-0 self-start sm:self-center">
+              Lihat Laporan
               <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </Button>
           </div>

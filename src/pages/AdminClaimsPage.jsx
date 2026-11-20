@@ -162,7 +162,9 @@ const AdminClaimsPage = () => {
     setModalError(null)
     if (type === 'approve') {
       setConfirmNote(
-        'Klaim disetujui. Silakan ambil barang di Posko Satpam Kampus UNSRI dengan menunjukkan KPM asli.'
+        claim.items?.type === 'lost'
+          ? 'Barang telah diterima di Posko Satpam UNSRI. Pemilik laporan telah diberi tahu untuk datang ke posko.'
+          : 'Klaim disetujui. Silakan ambil barang di Posko Satpam Kampus UNSRI dengan menunjukkan KPM asli.'
       )
     } else if (type === 'reject') {
       setConfirmNote('')
@@ -236,7 +238,9 @@ const AdminClaimsPage = () => {
 
       setSuccessToast(
         type === 'approve'
-          ? `Klaim #${claimId} berhasil disetujui.`
+          ? claim.items?.type === 'lost'
+            ? `Barang "${claim.items.title}" telah dikonfirmasi di posko.`
+            : `Klaim #${claimId} berhasil disetujui.`
           : `Klaim #${claimId} telah ditolak.`
       )
 
@@ -315,9 +319,9 @@ const AdminClaimsPage = () => {
           <ShieldAlert className="h-6 w-6 text-white" />
         </div>
         <div>
-          <h1 className="text-2xl sm:text-3xl font-bold text-gray-900">Verifikasi Klaim Kepemilikan</h1>
+          <h1 className="text-2xl sm:text-3xl font-bold text-gray-900">Verifikasi Klaim dan Posko</h1>
           <p className="mt-1 text-sm text-gray-500 max-w-2xl">
-            Cocokkan identitas resmi KPM/KTP dan kunci jawaban pelapor sebelum menyetujui klaim atau mencatat serah terima fisik barang.
+            Proses klaim kepemilikan dan konfirmasi barang hilang yang sudah diterima di Posko Satpam UNSRI.
           </p>
         </div>
       </div>
@@ -420,6 +424,7 @@ const AdminClaimsPage = () => {
             const item = claim.items
             const claimant = claim.profiles
             const isItemReturned = item?.status === 'returned'
+            const isLostReport = item?.type === 'lost'
 
             return (
               <div
@@ -636,7 +641,7 @@ const AdminClaimsPage = () => {
                             className="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm !py-2.5 !text-sm"
                           >
                             <CheckCircle2 className="h-4 w-4" />
-                            Setujui Klaim
+                            {isLostReport ? 'Konfirmasi Diterima di Posko' : 'Setujui Klaim'}
                           </Button>
                           <Button
                             variant="danger"
@@ -703,7 +708,9 @@ const AdminClaimsPage = () => {
                 )}
                 <h3 className="text-base font-bold text-gray-900">
                   {confirmModal.type === 'approve'
-                    ? 'Konfirmasi Persetujuan Klaim'
+                    ? confirmModal.claim.items?.type === 'lost'
+                      ? 'Konfirmasi Barang Diterima di Posko'
+                      : 'Konfirmasi Persetujuan Klaim'
                     : confirmModal.type === 'reject'
                     ? 'Konfirmasi Penolakan Klaim'
                     : 'Konfirmasi Serah Terima Fisik'}
@@ -824,7 +831,11 @@ const AdminClaimsPage = () => {
                   disabled={processingId !== null}
                 >
                   <Check className="h-4 w-4" />
-                  {processingId ? 'Memproses...' : 'Ya, Setujui Klaim'}
+                  {processingId
+                    ? 'Memproses...'
+                    : confirmModal.claim.items?.type === 'lost'
+                      ? 'Ya, Konfirmasi Barang'
+                      : 'Ya, Setujui Klaim'}
                 </Button>
               ) : (
                 <Button

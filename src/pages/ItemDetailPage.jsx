@@ -227,6 +227,27 @@ const ItemDetailPage = () => {
     }
   }
 
+  const handleDeliverToPost = async () => {
+    setClaimError(null)
+
+    try {
+      const { error: insertError } = await supabase
+        .from('claims')
+        .insert({
+          item_id: Number(id),
+          claimant_id: user.id,
+          message: 'Barang telah diantar ke Posko Satpam UNSRI dan menunggu konfirmasi petugas.',
+        })
+
+      if (insertError) throw insertError
+
+      setClaimSubmitted(true)
+      setAlreadyClaimed(true)
+    } catch (err) {
+      setClaimError(err.message || 'Gagal mengirim pemberitahuan ke posko.')
+    }
+  }
+
   // whether the user can submit a claim
   const isOwnItem = user && item?.finder_id === user.id
   const canClaim = user && item?.status === 'open' && !isOwnItem && !alreadyClaimed
@@ -463,15 +484,21 @@ const ItemDetailPage = () => {
           ) : claimSubmitted ? (
             <div className="rounded-2xl border border-green-100 bg-green-50/80 p-5 text-center shadow-sm animate-fade-in">
               <CheckCircle2 className="mx-auto h-10 w-10 text-green-500 mb-2" />
-              <p className="text-sm font-medium text-green-700">Klaim berhasil dikirim!</p>
+              <p className="text-sm font-medium text-green-700">
+                {item.type === 'lost' ? 'Pemberitahuan posko berhasil dikirim!' : 'Klaim berhasil dikirim!'}
+              </p>
               <p className="mt-1 text-xs text-green-600">
-                Admin akan memeriksa jawaban verifikasi kamu. Pantau statusnya di halaman Klaim Saya.
+                {item.type === 'lost'
+                  ? 'Petugas akan mengonfirmasi barang di posko. Pemilik laporan akan menerima pemberitahuan setelah dikonfirmasi.'
+                  : 'Admin akan memeriksa jawaban verifikasi kamu. Pantau statusnya di halaman Klaim Saya.'}
               </p>
             </div>
           ) : alreadyClaimed ? (
             <div className="rounded-2xl border border-amber-100 bg-amber-50/80 p-5 text-center shadow-sm">
               <p className="text-sm text-amber-700">
-                Kamu sudah mengajukan klaim untuk barang ini. Tunggu keputusan admin.
+                {item.type === 'lost'
+                  ? 'Kamu sudah memberi tahu posko tentang barang ini. Tunggu konfirmasi petugas.'
+                  : 'Kamu sudah mengajukan klaim untuk barang ini. Tunggu keputusan admin.'}
               </p>
             </div>
           ) : item.type === 'lost' ? (
@@ -481,10 +508,15 @@ const ItemDetailPage = () => {
                 Kamu Menemukan Barang Ini?
               </div>
               <p className="text-xs text-blue-800 leading-relaxed">
-                Laporan ini dibuat oleh mahasiswa yang kehilangan barangnya. Jika kamu telah menemukan barang yang sesuai dengan ciri-ciri di atas, kamu dapat langsung menyerahkannya ke Posko Satpam UNSRI terdekat atau membuat laporan penemuan barang di NemuBarang.
+                Antarkan barang ke Posko Satpam UNSRI. Setelah barang diterima petugas, pemilik laporan akan diberi tahu untuk datang ke posko.
               </p>
-              <Button to="/items/create" state={{ defaultType: 'found' }} className="w-full">
-                Laporkan Barang Temuan Ini
+              {claimError && (
+                <div className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-600">
+                  {claimError}
+                </div>
+              )}
+              <Button onClick={handleDeliverToPost} className="w-full">
+                Antarkan ke Posko
               </Button>
             </div>
           ) : (

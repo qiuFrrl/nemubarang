@@ -688,7 +688,9 @@ Contoh pertanyaan verifikasi:
 6. Unggah foto barang jika ada.
 7. Klik **Buat Laporan**.
 8. Laporan tersimpan dengan status `open` dan tipe `lost`.
-9. Jika ada pengguna lain yang menemukan barang tersebut, mereka dapat membuat laporan temuan atau menghubungi Posko.
+9. Jika ada pengguna lain yang menemukan barang tersebut, mereka membuka detail laporan dan memilih **Antarkan ke Posko**.
+10. Barang diantar ke Posko Satpam UNSRI, lalu petugas memeriksa penerimaannya secara manual.
+11. Admin memproses pemberitahuan tersebut. Setelah dikonfirmasi, status laporan menjadi `claimed` dan pemilik melihat pemberitahuan di dashboard untuk datang ke posko.
 
 ---
 
