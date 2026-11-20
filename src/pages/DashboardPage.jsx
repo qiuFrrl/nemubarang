@@ -15,6 +15,7 @@ import {
   PackageSearch,
   TrendingUp,
   PackageCheck,
+  X,
 } from 'lucide-react'
 import Button from '../components/ui/Button'
 import { DashboardSkeleton } from '../components/ui/Skeleton'
@@ -138,7 +139,9 @@ const DashboardPage = () => {
 
       setRecentItems(itemsRes.data ?? [])
       setRecentClaims(claimsListRes.data ?? [])
-      setPoskoUpdate(poskoUpdateRes.data ?? null)
+      const update = poskoUpdateRes.data ?? null
+      const notificationKey = update ? `posko-update-dismissed-${user.id}-${update.id}` : null
+      setPoskoUpdate(notificationKey && localStorage.getItem(notificationKey) ? null : update)
     } catch (err) {
       setError(err.message || 'Gagal memuat data dashboard.')
     } finally {
@@ -180,6 +183,12 @@ const DashboardPage = () => {
   const readyPickupClaims = recentClaims.filter(
     (c) => c.status === 'approved' && c.items && c.items.status !== 'returned'
   )
+
+  const dismissPoskoUpdate = () => {
+    if (!poskoUpdate) return
+    localStorage.setItem(`posko-update-dismissed-${user.id}-${poskoUpdate.id}`, 'true')
+    setPoskoUpdate(null)
+  }
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8 animate-fade-in">
@@ -253,10 +262,25 @@ const DashboardPage = () => {
                 </p>
               </div>
             </div>
-            <Button to={`/items/${poskoUpdate.id}`} className="shrink-0 self-start sm:self-center">
-              Lihat Laporan
-              <ArrowRight className="h-4 w-4" aria-hidden="true" />
-            </Button>
+            <div className="flex shrink-0 items-center gap-2 self-start sm:self-center">
+              <button
+                type="button"
+                onClick={dismissPoskoUpdate}
+                className="flex h-10 w-10 items-center justify-center rounded-xl border border-blue-200 bg-white text-blue-700 transition-colors hover:bg-blue-100"
+                aria-label="Tandai pemberitahuan sudah dibaca"
+                title="Tandai sudah dibaca"
+              >
+                <X className="h-4 w-4" aria-hidden="true" />
+              </button>
+              <Link
+                to={`/items/${poskoUpdate.id}`}
+                onClick={dismissPoskoUpdate}
+                className="inline-flex items-center justify-center gap-2 rounded-xl bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition-all hover:bg-blue-700 active:scale-[0.98]"
+              >
+                Lihat Laporan
+                <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              </Link>
+            </div>
           </div>
         </div>
       )}
