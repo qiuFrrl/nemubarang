@@ -35,4 +35,9 @@ export const itemSchema = z.object({
     .max(500, 'Pertanyaan verifikasi maksimal 500 karakter')
     .optional()
     .or(z.literal('')),
+  verification_answer: z
+    .string()
+    .max(500, 'Jawaban verifikasi maksimal 500 karakter')
+    .optional()
+    .or(z.literal('')),
 })

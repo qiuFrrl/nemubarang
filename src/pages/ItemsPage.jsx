@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import { supabase } from '../lib/supabaseClient'
 import {
   Search,
@@ -7,13 +7,14 @@ import {
   Calendar,
   Tag,
   PackageSearch,
-  Filter,
+  SlidersHorizontal,
   RefreshCw,
   Eye,
   Plus,
+  X,
 } from 'lucide-react'
 import Button from '../components/ui/Button'
-import LoadingSpinner from '../components/ui/LoadingSpinner'
+import { ItemCardSkeleton } from '../components/ui/Skeleton'
 
 const KATEGORI_OPTIONS = [
   { value: '', label: 'Semua Kategori' },
@@ -33,24 +34,24 @@ const TYPE_OPTIONS = [
 ]
 
 const STATUS_BADGE = {
-  open: { text: 'Tersedia', className: 'bg-green-100 text-green-700' },
-  claimed: { text: 'Diklaim', className: 'bg-yellow-100 text-yellow-700' },
-  returned: { text: 'Diserahkan', className: 'bg-gray-100 text-gray-500' },
+  open: { text: 'Tersedia', className: 'bg-emerald-50 text-emerald-700 border-emerald-200' },
+  claimed: { text: 'Diklaim', className: 'bg-amber-50 text-amber-700 border-amber-200' },
+  returned: { text: 'Diserahkan', className: 'bg-slate-50 text-slate-600 border-slate-200' },
 }
 
 const TYPE_BADGE = {
-  found: { text: 'Ditemukan', className: 'bg-blue-100 text-blue-700' },
-  lost: { text: 'Hilang', className: 'bg-red-100 text-red-700' },
+  found: { text: 'Ditemukan', className: 'bg-blue-500 text-white' },
+  lost: { text: 'Hilang', className: 'bg-red-500 text-white' },
 }
 
 const KATEGORI_BADGE_COLORS = {
-  elektronik: 'bg-purple-100 text-purple-700',
-  dokumen: 'bg-sky-100 text-sky-700',
-  tas: 'bg-amber-100 text-amber-700',
-  dompet: 'bg-emerald-100 text-emerald-700',
-  pakaian: 'bg-pink-100 text-pink-700',
-  kunci: 'bg-orange-100 text-orange-700',
-  lainnya: 'bg-gray-100 text-gray-600',
+  elektronik: 'bg-purple-50 text-purple-600',
+  dokumen: 'bg-sky-50 text-sky-600',
+  tas: 'bg-amber-50 text-amber-600',
+  dompet: 'bg-emerald-50 text-emerald-600',
+  pakaian: 'bg-pink-50 text-pink-600',
+  kunci: 'bg-orange-50 text-orange-600',
+  lainnya: 'bg-gray-50 text-gray-500',
 }
 
 const formatDate = (dateStr) => {
@@ -63,15 +64,24 @@ const formatDate = (dateStr) => {
 }
 
 const ItemsPage = () => {
+  const [searchParams, setSearchParams] = useSearchParams()
+  const initialQuery = searchParams.get('q') || ''
+
   const [items, setItems] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState(null)
 
-  // filter & search state
-  const [searchQuery, setSearchQuery] = useState('')
+  const [searchQuery, setSearchQuery] = useState(initialQuery)
   const [filterKategori, setFilterKategori] = useState('')
   const [filterType, setFilterType] = useState('')
   const [sortBy, setSortBy] = useState('newest')
+
+  useEffect(() => {
+    const q = searchParams.get('q')
+    if (q !== null && q !== searchQuery) {
+      setSearchQuery(q)
+    }
+  }, [searchParams])
 
   const fetchItems = async () => {
     setLoading(true)
@@ -80,7 +90,6 @@ const ItemsPage = () => {
     try {
       let query = supabase.from('items').select('*')
 
-      // apply filters server-side
       if (filterKategori) {
         query = query.eq('kategori', filterKategori)
       }
@@ -88,7 +97,6 @@ const ItemsPage = () => {
         query = query.eq('type', filterType)
       }
 
-      // sort
       const ascending = sortBy === 'oldest'
       query = query.order('created_at', { ascending })
 
@@ -108,7 +116,6 @@ const ItemsPage = () => {
     fetchItems()
   }, [filterKategori, filterType, sortBy])
 
-  // client-side search filter
   const filteredItems = items.filter((item) => {
     if (!searchQuery.trim()) return true
     const q = searchQuery.toLowerCase()
@@ -120,48 +127,59 @@ const ItemsPage = () => {
   })
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+    <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8 animate-fade-in">
       {/* Page Header */}
       <div className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h1 className="text-3xl font-bold text-gray-900">Daftar Barang</h1>
-          <p className="mt-2 text-gray-600">
+          <p className="mt-2 text-gray-500">
             Cari dan temukan barang yang hilang atau ditemukan di sekitar kampus.
           </p>
         </div>
-        <Link to="/items/create">
-          <Button className="w-full sm:w-auto">
-            <Plus className="h-4 w-4" />
-            Laporkan Barang
-          </Button>
-        </Link>
+        <Button to="/items/create" className="w-full sm:w-auto">
+          <Plus className="h-4 w-4" aria-hidden="true" />
+          Laporkan Barang
+        </Button>
       </div>
 
       {/* Search & Filters */}
-      <div className="mb-8 rounded-xl border border-gray-200 bg-white p-4 shadow-sm sm:p-6">
+      <div className="mb-8 rounded-2xl border border-gray-100 bg-white p-5 shadow-sm sm:p-6">
         {/* Search Bar */}
         <div className="relative">
-          <Search className="absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-gray-400" />
+          <Search className="absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-gray-400" />
           <input
             type="text"
             placeholder="Cari judul, deskripsi, atau lokasi..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full rounded-lg border border-gray-300 py-3 pl-11 pr-4 text-sm text-gray-900 placeholder:text-gray-400 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20"
+            className="w-full rounded-xl border border-gray-200 bg-gray-50/50 py-3.5 pl-12 pr-12 text-base sm:text-sm text-gray-900 placeholder:text-gray-400 focus:bg-white focus:border-blue-400 focus:outline-none focus:ring-2 focus:ring-blue-500/20 transition-all duration-200"
           />
+          {searchQuery && (
+            <button
+              type="button"
+              onClick={() => {
+                setSearchQuery('')
+                setSearchParams({})
+              }}
+              className="absolute right-2 top-1/2 -translate-y-1/2 flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg text-gray-400 hover:text-gray-600 transition-colors"
+              aria-label="Hapus kata kunci pencarian"
+            >
+              <X className="h-4 w-4" />
+            </button>
+          )}
         </div>
 
         {/* Filter Row */}
         <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:items-center">
-          <div className="flex items-center gap-2 text-sm font-medium text-gray-600">
-            <Filter className="h-4 w-4" />
+          <div className="flex items-center gap-2 text-sm font-semibold text-gray-600">
+            <SlidersHorizontal className="h-4 w-4 text-blue-600" />
             <span>Filter:</span>
           </div>
 
           <select
             value={filterKategori}
             onChange={(e) => setFilterKategori(e.target.value)}
-            className="rounded-lg border border-gray-300 px-3 py-2 text-sm text-gray-700 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20"
+            className="rounded-xl border border-gray-200 bg-white px-3 py-2.5 text-base sm:text-sm text-gray-700 shadow-sm focus:border-blue-300 focus:outline-none focus:ring-2 focus:ring-blue-500/20 transition-all"
           >
             {KATEGORI_OPTIONS.map(({ value, label }) => (
               <option key={value} value={value}>
@@ -173,7 +191,7 @@ const ItemsPage = () => {
           <select
             value={filterType}
             onChange={(e) => setFilterType(e.target.value)}
-            className="rounded-lg border border-gray-300 px-3 py-2 text-sm text-gray-700 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20"
+            className="rounded-xl border border-gray-200 bg-white px-3 py-2.5 text-base sm:text-sm text-gray-700 shadow-sm focus:border-blue-300 focus:outline-none focus:ring-2 focus:ring-blue-500/20 transition-all"
           >
             {TYPE_OPTIONS.map(({ value, label }) => (
               <option key={value} value={value}>
@@ -185,36 +203,46 @@ const ItemsPage = () => {
           <select
             value={sortBy}
             onChange={(e) => setSortBy(e.target.value)}
-            className="rounded-lg border border-gray-300 px-3 py-2 text-sm text-gray-700 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20"
+            className="rounded-xl border border-gray-200 bg-white px-3 py-2.5 text-base sm:text-sm text-gray-700 shadow-sm focus:border-blue-300 focus:outline-none focus:ring-2 focus:ring-blue-500/20 transition-all"
           >
             <option value="newest">Terbaru</option>
             <option value="oldest">Terlama</option>
           </select>
+
+          {(searchQuery || filterKategori || filterType) && (
+            <button
+              type="button"
+              onClick={() => {
+                setSearchQuery('')
+                setFilterKategori('')
+                setFilterType('')
+                setSearchParams({})
+              }}
+              className="text-xs font-semibold text-blue-600 hover:text-blue-800 transition-colors sm:ml-auto"
+            >
+              Reset Filter
+            </button>
+          )}
         </div>
       </div>
 
       {/* Content */}
       {loading ? (
-        <div className="flex flex-col items-center justify-center py-20">
-          <LoadingSpinner />
-          <p className="mt-4 text-sm text-gray-500">Memuat data barang...</p>
-        </div>
+        <ItemCardSkeleton count={6} />
       ) : error ? (
-        <div className="flex flex-col items-center justify-center rounded-xl border border-red-200 bg-red-50 py-16">
+        <div className="flex flex-col items-center justify-center rounded-2xl border border-red-100 bg-red-50 py-16">
           <p className="text-red-600 font-medium">{error}</p>
-          <Button
-            variant="outline"
-            className="mt-4"
-            onClick={fetchItems}
-          >
+          <Button variant="outline" className="mt-4" onClick={fetchItems}>
             <RefreshCw className="h-4 w-4" />
             Coba Lagi
           </Button>
         </div>
       ) : filteredItems.length === 0 ? (
         <div className="flex flex-col items-center justify-center py-20 text-center">
-          <PackageSearch className="h-16 w-16 text-gray-300" />
-          <h3 className="mt-4 text-lg font-semibold text-gray-700">
+          <div className="flex h-20 w-20 items-center justify-center rounded-full bg-gray-50">
+            <PackageSearch className="h-10 w-10 text-gray-300" />
+          </div>
+          <h3 className="mt-5 text-lg font-bold text-gray-700">
             Tidak ada barang ditemukan
           </h3>
           <p className="mt-2 max-w-md text-sm text-gray-500">
@@ -222,15 +250,27 @@ const ItemsPage = () => {
               ? 'Coba ubah kata kunci atau filter pencarian kamu.'
               : 'Belum ada barang yang dilaporkan saat ini.'}
           </p>
+          {(searchQuery || filterKategori || filterType) && (
+            <Button
+              variant="outline"
+              className="mt-5"
+              onClick={() => {
+                setSearchQuery('')
+                setFilterKategori('')
+                setFilterType('')
+                setSearchParams({})
+              }}
+            >
+              Reset Semua Filter
+            </Button>
+          )}
         </div>
       ) : (
         <>
-          {/* Results count */}
-          <p className="mb-4 text-sm text-gray-500">
+          <p className="mb-5 text-sm font-medium text-gray-600">
             Menampilkan {filteredItems.length} barang
           </p>
 
-          {/* Items Grid */}
           <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {filteredItems.map((item) => {
               const statusBadge = STATUS_BADGE[item.status] ?? STATUS_BADGE.open
@@ -241,7 +281,7 @@ const ItemsPage = () => {
               return (
                 <div
                   key={item.id}
-                  className="group flex flex-col overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm transition-shadow hover:shadow-md"
+                  className="group flex flex-col overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-sm transition-all duration-300 hover:shadow-xl hover:shadow-blue-500/5 hover:-translate-y-1"
                 >
                   {/* Image */}
                   <div className="relative h-48 overflow-hidden bg-gray-100">
@@ -249,60 +289,59 @@ const ItemsPage = () => {
                       <img
                         src={item.image_url}
                         alt={item.title}
-                        className="h-full w-full object-cover transition-transform group-hover:scale-105"
+                        loading="lazy"
+                        decoding="async"
+                        className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-110"
                       />
                     ) : (
                       <div className="flex h-full w-full items-center justify-center">
-                        <PackageSearch className="h-12 w-12 text-gray-300" />
+                        <PackageSearch className="h-12 w-12 text-gray-200" />
                       </div>
                     )}
 
-                    {/* Type badge overlay */}
                     <span
-                      className={`absolute left-3 top-3 rounded-full px-2.5 py-1 text-xs font-semibold ${typeBadge.className}`}
+                      className={`absolute left-3 top-3 rounded-lg px-2.5 py-1 text-xs font-bold shadow-sm ${typeBadge.className}`}
                     >
                       {typeBadge.text}
                     </span>
 
-                    {/* Status badge overlay */}
                     <span
-                      className={`absolute right-3 top-3 rounded-full px-2.5 py-1 text-xs font-semibold ${statusBadge.className}`}
+                      className={`absolute right-3 top-3 rounded-lg border px-2.5 py-1 text-xs font-semibold ${statusBadge.className}`}
                     >
                       {statusBadge.text}
                     </span>
                   </div>
 
                   {/* Card Body */}
-                  <div className="flex flex-1 flex-col p-4">
-                    <h3 className="text-base font-semibold text-gray-900 line-clamp-1">
+                  <div className="flex flex-1 flex-col p-5">
+                    <h3 className="text-base font-bold text-gray-900 line-clamp-1">
                       {item.title}
                     </h3>
 
                     {item.description && (
-                      <p className="mt-1 text-sm text-gray-500 line-clamp-2">
+                      <p className="mt-1.5 text-sm text-gray-600 line-clamp-2">
                         {item.description}
                       </p>
                     )}
 
-                    {/* Meta */}
-                    <div className="mt-3 flex flex-col gap-1.5 text-xs text-gray-500">
-                      <div className="flex items-center gap-1.5">
+                    <div className="mt-4 flex flex-col gap-2 text-xs text-gray-600">
+                      <div className="flex items-center gap-2">
                         <Tag className="h-3.5 w-3.5" />
                         <span
-                          className={`rounded-full px-2 py-0.5 text-xs font-medium ${kategoriBadgeColor}`}
+                          className={`rounded-lg px-2 py-0.5 text-xs font-semibold ${kategoriBadgeColor}`}
                         >
                           {item.kategori.charAt(0).toUpperCase() + item.kategori.slice(1)}
                         </span>
                       </div>
 
                       {item.location && (
-                        <div className="flex items-center gap-1.5">
+                        <div className="flex items-center gap-2">
                           <MapPin className="h-3.5 w-3.5" />
                           <span className="line-clamp-1">{item.location}</span>
                         </div>
                       )}
 
-                      <div className="flex items-center gap-1.5">
+                      <div className="flex items-center gap-2">
                         <Calendar className="h-3.5 w-3.5" />
                         <span>
                           {item.event_date
@@ -312,14 +351,11 @@ const ItemsPage = () => {
                       </div>
                     </div>
 
-                    {/* Action */}
-                    <div className="mt-auto pt-4">
-                      <Link to={`/items/${item.id}`}>
-                        <Button variant="outline" className="w-full">
-                          <Eye className="h-4 w-4" />
-                          Lihat Detail
-                        </Button>
-                      </Link>
+                    <div className="mt-auto pt-5">
+                      <Button to={`/items/${item.id}`} variant="outline" className="w-full">
+                        <Eye className="h-4 w-4" aria-hidden="true" />
+                        Lihat Detail
+                      </Button>
                     </div>
                   </div>
                 </div>

@@ -11,7 +11,7 @@ import {
   Search,
 } from 'lucide-react'
 import Button from '../components/ui/Button'
-import LoadingSpinner from '../components/ui/LoadingSpinner'
+import { TableSkeleton } from '../components/ui/Skeleton'
 
 const formatDate = (dateStr) => {
   if (!dateStr) return '-'
@@ -29,6 +29,7 @@ const AdminUsersPage = () => {
   const [error, setError] = useState(null)
   const [searchQuery, setSearchQuery] = useState('')
   const [updatingId, setUpdatingId] = useState(null)
+  const [confirmModal, setConfirmModal] = useState(null) // { profile, newRole }
 
   const fetchUsers = async () => {
     setLoading(true)
@@ -54,22 +55,22 @@ const AdminUsersPage = () => {
     fetchUsers()
   }, [])
 
-  const toggleRole = async (userId, currentRole) => {
-    if (userId === currentUser.id) return // can't change own role
-    setUpdatingId(userId)
+  const confirmToggleRole = async () => {
+    if (!confirmModal) return
+    const { profile, newRole } = confirmModal
+    setUpdatingId(profile.id)
+    setConfirmModal(null)
 
     try {
-      const newRole = currentRole === 'admin' ? 'user' : 'admin'
-
       const { error: updateError } = await supabase
         .from('profiles')
         .update({ role: newRole })
-        .eq('id', userId)
+        .eq('id', profile.id)
 
       if (updateError) throw updateError
 
       setUsers((prev) =>
-        prev.map((u) => (u.id === userId ? { ...u, role: newRole } : u))
+        prev.map((u) => (u.id === profile.id ? { ...u, role: newRole } : u))
       )
     } catch (err) {
       setError(err.message || 'Gagal mengubah role pengguna.')
@@ -84,47 +85,52 @@ const AdminUsersPage = () => {
     return (
       u.full_name?.toLowerCase().includes(q) ||
       u.email?.toLowerCase().includes(q) ||
-      u.phone?.toLowerCase().includes(q)
+      u.phone?.toLowerCase().includes(q) ||
+      u.role?.toLowerCase().includes(q)
     )
   })
 
   return (
-    <div className="mx-auto max-w-5xl px-4 py-8 sm:px-6 lg:px-8">
+    <div className="mx-auto max-w-5xl px-4 py-8 sm:px-6 lg:px-8 animate-fade-in">
+      {/* Back */}
       <Link
         to="/admin"
-        className="mb-6 inline-flex items-center gap-1.5 text-sm text-gray-500 hover:text-blue-600 transition-colors"
+        className="mb-6 inline-flex items-center gap-2 text-sm font-medium text-gray-500 hover:text-blue-600 transition-colors rounded-lg hover:bg-gray-50 px-3 py-1.5 -ml-3"
       >
         <ArrowLeft className="h-4 w-4" />
         Kembali ke Admin Dashboard
       </Link>
 
-      <div className="mb-8">
-        <h1 className="text-3xl font-bold text-gray-900">Manajemen Pengguna</h1>
-        <p className="mt-2 text-gray-600">
-          Kelola pengguna dan atur role akses mereka.
-        </p>
+      {/* Header */}
+      <div className="mb-8 flex items-start gap-4">
+        <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-blue-600 shadow-sm flex-shrink-0">
+          <Users className="h-6 w-6 text-white" />
+        </div>
+        <div>
+          <h1 className="text-3xl font-bold text-gray-900">Manajemen Pengguna</h1>
+          <p className="mt-1 text-gray-500">
+            Kelola pengguna dan atur role akses mereka.
+          </p>
+        </div>
       </div>
 
       {/* Search */}
       <div className="mb-6 relative">
-        <Search className="absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-gray-400" />
+        <Search className="absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-gray-400" />
         <input
           type="text"
           placeholder="Cari nama, email, atau nomor HP..."
           value={searchQuery}
           onChange={(e) => setSearchQuery(e.target.value)}
-          className="w-full rounded-lg border border-gray-300 py-3 pl-11 pr-4 text-sm text-gray-900 placeholder:text-gray-400 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20"
+          className="w-full rounded-xl border border-gray-200 bg-gray-50/50 py-3.5 pl-12 pr-4 text-sm text-gray-900 shadow-sm placeholder:text-gray-400 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20 transition-colors"
         />
       </div>
 
       {/* Content */}
       {loading ? (
-        <div className="flex flex-col items-center justify-center py-20">
-          <LoadingSpinner />
-          <p className="mt-4 text-sm text-gray-500">Memuat data pengguna...</p>
-        </div>
+        <TableSkeleton rows={6} cols={4} />
       ) : error ? (
-        <div className="flex flex-col items-center justify-center rounded-xl border border-red-200 bg-red-50 py-16">
+        <div className="flex flex-col items-center justify-center rounded-2xl border border-red-200 bg-red-50 py-16">
           <p className="text-red-600 font-medium">{error}</p>
           <Button variant="outline" className="mt-4" onClick={fetchUsers}>
             <RefreshCw className="h-4 w-4" />
@@ -137,9 +143,9 @@ const AdminUsersPage = () => {
             {filteredUsers.length} pengguna ditemukan
           </p>
 
-          <div className="overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm">
+          <div className="overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-sm">
             {/* Table header */}
-            <div className="hidden sm:grid sm:grid-cols-5 gap-4 border-b border-gray-100 bg-gray-50 px-5 py-3 text-xs font-semibold uppercase tracking-wide text-gray-500">
+            <div className="hidden sm:grid sm:grid-cols-5 gap-4 border-b border-gray-100 bg-gray-50/80 px-5 py-3.5 text-xs font-semibold uppercase tracking-wider text-gray-400">
               <span className="col-span-2">Pengguna</span>
               <span>Telepon</span>
               <span>Terdaftar</span>
@@ -148,7 +154,9 @@ const AdminUsersPage = () => {
 
             {filteredUsers.length === 0 ? (
               <div className="flex flex-col items-center justify-center py-16 text-center">
-                <Users className="h-12 w-12 text-gray-300" />
+                <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-gray-100">
+                  <Users className="h-8 w-8 text-gray-400" />
+                </div>
                 <p className="mt-4 text-sm text-gray-500">Tidak ada pengguna ditemukan.</p>
               </div>
             ) : (
@@ -160,22 +168,22 @@ const AdminUsersPage = () => {
                   return (
                     <div
                       key={profile.id}
-                      className="flex flex-col gap-3 px-5 py-4 sm:grid sm:grid-cols-5 sm:items-center sm:gap-4"
+                      className="flex flex-col gap-3 px-5 py-4 sm:grid sm:grid-cols-5 sm:items-center sm:gap-4 hover:bg-gray-50/80 transition-colors"
                     >
                       {/* Name & Email */}
                       <div className="col-span-2 flex items-center gap-3">
-                        <div className={`flex h-9 w-9 items-center justify-center rounded-full ${isAdmin ? 'bg-amber-100' : 'bg-blue-100'}`}>
+                        <div className={`flex h-10 w-10 items-center justify-center rounded-xl shadow-sm ${isAdmin ? 'bg-amber-500' : 'bg-blue-600'}`}>
                           {isAdmin ? (
-                            <Shield className="h-4 w-4 text-amber-600" />
+                            <Shield className="h-4.5 w-4.5 text-white" />
                           ) : (
-                            <User className="h-4 w-4 text-blue-600" />
+                            <User className="h-4.5 w-4.5 text-white" />
                           )}
                         </div>
                         <div className="min-w-0">
                           <p className="text-sm font-semibold text-gray-900 truncate">
                             {profile.full_name || 'Tanpa Nama'}
                             {isSelf && (
-                              <span className="ml-1.5 text-xs text-blue-500 font-normal">(Kamu)</span>
+                              <span className="ml-1.5 inline-flex items-center bg-blue-600 text-white px-2 py-0.5 rounded-md text-[10px] font-semibold">Kamu</span>
                             )}
                           </p>
                           <p className="text-xs text-gray-500 truncate">{profile.email || '-'}</p>
@@ -191,24 +199,29 @@ const AdminUsersPage = () => {
                       {/* Role toggle */}
                       <div className="sm:text-right">
                         {isSelf ? (
-                          <span className="inline-flex rounded-full bg-amber-100 px-2.5 py-1 text-xs font-semibold text-amber-700">
-                            Admin
+                          <span className="inline-flex rounded-xl bg-amber-50 border border-amber-300 px-3 py-1 text-xs font-bold text-amber-900 shadow-xs">
+                            Admin (Kamu)
                           </span>
                         ) : (
                           <button
-                            onClick={() => toggleRole(profile.id, profile.role)}
+                            onClick={() =>
+                              setConfirmModal({
+                                profile,
+                                newRole: isAdmin ? 'user' : 'admin',
+                              })
+                            }
                             disabled={updatingId !== null}
-                            className={`inline-flex items-center gap-1 rounded-full px-3 py-1 text-xs font-semibold transition-colors ${
+                            className={`inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-bold transition-all duration-200 cursor-pointer ${
                               isAdmin
-                                ? 'bg-amber-100 text-amber-700 hover:bg-amber-200'
-                                : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
+                                ? 'bg-red-50 text-red-700 border border-red-200 hover:bg-red-100 hover:border-red-300'
+                                : 'bg-blue-50 text-blue-700 border border-blue-200 hover:bg-blue-100 hover:border-blue-300'
                             } disabled:opacity-50`}
                           >
                             {updatingId === profile.id
                               ? 'Mengubah...'
                               : isAdmin
-                                ? 'Admin ✕'
-                                : 'User → Admin'}
+                                ? 'Turunkan ke Pengguna'
+                                : 'Jadikan Admin'}
                           </button>
                         )}
                       </div>
@@ -219,6 +232,45 @@ const AdminUsersPage = () => {
             )}
           </div>
         </>
+      )}
+
+      {/* Confirmation Modal */}
+      {confirmModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs animate-fade-in">
+          <div className="w-full max-w-md rounded-2xl bg-white p-6 shadow-2xl border border-gray-100 animate-scale-up">
+            <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-amber-100 text-amber-700 mb-4">
+              <Shield className="h-6 w-6" aria-hidden="true" />
+            </div>
+            <h3 className="text-lg font-bold text-gray-900">
+              {confirmModal.newRole === 'admin'
+                ? 'Jadikan Pengguna Sebagai Admin?'
+                : 'Cabut Hak Akses Admin?'}
+            </h3>
+            <p className="mt-2 text-sm text-gray-600 leading-relaxed">
+              {confirmModal.newRole === 'admin'
+                ? `Pengguna "${confirmModal.profile.full_name || confirmModal.profile.email}" akan dapat melihat data sensitif seperti foto identitas KPM dan kunci jawaban verifikasi klaim barang.`
+                : `Hak akses administratif "${confirmModal.profile.full_name || confirmModal.profile.email}" akan dicabut dan kembali menjadi pengguna biasa.`}
+            </p>
+            <div className="mt-6 flex items-center justify-end gap-3">
+              <Button
+                variant="outline"
+                onClick={() => setConfirmModal(null)}
+                className="!text-xs"
+              >
+                Batal
+              </Button>
+              <Button
+                variant={confirmModal.newRole === 'admin' ? 'primary' : 'danger'}
+                onClick={confirmToggleRole}
+                className="!text-xs"
+              >
+                {confirmModal.newRole === 'admin'
+                  ? 'Ya, Jadikan Admin'
+                  : 'Ya, Cabut Admin'}
+              </Button>
+            </div>
+          </div>
+        </div>
       )}
     </div>
   )

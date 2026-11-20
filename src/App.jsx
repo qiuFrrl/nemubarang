@@ -6,10 +6,13 @@ import RoleRoute from './routes/RoleRoute'
 import HomePage from './pages/HomePage'
 import LoginPage from './pages/LoginPage'
 import RegisterPage from './pages/RegisterPage'
+import ForgotPasswordPage from './pages/ForgotPasswordPage'
+import ResetPasswordPage from './pages/ResetPasswordPage'
 import DashboardPage from './pages/DashboardPage'
 import AdminDashboardPage from './pages/AdminDashboardPage'
 import AdminClaimsPage from './pages/AdminClaimsPage'
 import AdminUsersPage from './pages/AdminUsersPage'
+import AdminFeedbackPage from './pages/AdminFeedbackPage'
 import ItemsPage from './pages/ItemsPage'
 import ItemDetailPage from './pages/ItemDetailPage'
 import CreateItemPage from './pages/CreateItemPage'
@@ -29,7 +32,10 @@ const App = () => {
         <Route element={<PublicOnlyRoute />}>
           <Route path="/login" element={<LoginPage />} />
           <Route path="/register" element={<RegisterPage />} />
+          <Route path="/forgot-password" element={<ForgotPasswordPage />} />
         </Route>
+
+        <Route path="/reset-password" element={<ResetPasswordPage />} />
 
         <Route element={<ProtectedRoute />}>
           <Route path="/dashboard" element={<DashboardPage />} />
@@ -42,6 +48,7 @@ const App = () => {
             <Route path="/admin" element={<AdminDashboardPage />} />
             <Route path="/admin/claims" element={<AdminClaimsPage />} />
             <Route path="/admin/users" element={<AdminUsersPage />} />
+            <Route path="/admin/feedback" element={<AdminFeedbackPage />} />
           </Route>
         </Route>
 

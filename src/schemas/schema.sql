@@ -20,6 +20,7 @@ create table public.items (
   event_date date,
   image_url text,
   verification_question text,
+  verification_answer text,
   status text not null default 'open' check (status in ('open','claimed','returned')),
   created_at timestamptz not null default now()
 );
@@ -29,6 +30,7 @@ create table public.claims (
   item_id bigint not null references public.items(id) on delete cascade,
   claimant_id uuid not null default auth.uid() references public.profiles(id) on delete cascade,
   message text not null,
+  identity_photo_url text,
   status text not null default 'pending' check (status in ('pending','approved','rejected')),
   admin_note text,
   created_at timestamptz not null default now()
@@ -139,3 +141,32 @@ on conflict do nothing;
 
 create policy "photos_upload" on storage.objects for insert to authenticated
   with check (bucket_id = 'item-photos');
+
+-- 5. TABEL FEEDBACK / MASUKAN
+
+create table public.feedback (
+  id bigint generated always as identity primary key,
+  user_id uuid references public.profiles(id) on delete set null,
+  name text,
+  email text,
+  message text not null,
+  created_at timestamptz not null default now()
+);
+
+alter table public.feedback enable row level security;
+
+grant select, insert on public.feedback to authenticated;
+
+-- Semua user yang login bisa mengirim masukan
+create policy "feedback_insert" on public.feedback for insert to authenticated
+  with check (user_id = auth.uid());
+
+-- Hanya admin yang bisa melihat semua masukan
+create policy "feedback_select_admin" on public.feedback for select to authenticated
+  using (public.is_admin());
+
+-- Admin bisa menghapus masukan
+create policy "feedback_delete_admin" on public.feedback for delete to authenticated
+  using (public.is_admin());
+
+grant delete on public.feedback to authenticated;

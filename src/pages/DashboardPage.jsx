@@ -13,36 +13,30 @@ import {
   CheckCircle2,
   XCircle,
   PackageSearch,
+  TrendingUp,
+  PackageCheck,
 } from 'lucide-react'
 import Button from '../components/ui/Button'
-import LoadingSpinner from '../components/ui/LoadingSpinner'
-import WeatherWidget from '../components/common/WeatherWidget'
+import { DashboardSkeleton } from '../components/ui/Skeleton'
 
 const roleLabels = {
   user: 'User',
   admin: 'Admin',
 }
 
-const DashboardCard = ({ icon: Icon, title, value, description, color = 'blue' }) => {
-  const colors = {
-    blue: 'bg-blue-100 text-blue-600',
-    green: 'bg-green-100 text-green-600',
-    yellow: 'bg-yellow-100 text-yellow-600',
-    red: 'bg-red-100 text-red-600',
-  }
-
+const DashboardCard = ({ icon: Icon, title, value, description, color = 'bg-blue-600' }) => {
   return (
-    <div className="rounded-xl border border-gray-200 bg-white p-6 shadow-sm">
-      <div className="flex items-center gap-3">
-        <div className={`flex h-10 w-10 items-center justify-center rounded-lg ${colors[color]}`}>
-          <Icon className="h-5 w-5" />
+    <div className="group relative overflow-hidden rounded-2xl border border-gray-100 bg-white p-6 shadow-sm transition-all duration-300 hover:shadow-xl hover:shadow-blue-500/5 hover:-translate-y-0.5">
+      <div className="flex items-center gap-4">
+        <div className={`flex h-12 w-12 items-center justify-center rounded-2xl ${color} shadow-sm`}>
+          <Icon className="h-6 w-6 text-white" />
         </div>
         <div>
-          <p className="text-sm text-gray-500">{title}</p>
-          <p className="text-2xl font-bold text-gray-900">{value}</p>
+          <p className="text-sm font-medium text-gray-500">{title}</p>
+          <p className="text-3xl font-bold text-gray-900">{value}</p>
         </div>
       </div>
-      <p className="mt-3 text-sm text-gray-600">{description}</p>
+      <p className="mt-3 text-sm text-gray-500">{description}</p>
     </div>
   )
 }
@@ -93,38 +87,33 @@ const DashboardPage = () => {
 
     try {
       const [lostRes, foundRes, claimsRes, itemsRes, claimsListRes] = await Promise.all([
-        // Count user's lost items
         supabase
           .from('items')
           .select('id', { count: 'exact', head: true })
           .eq('finder_id', user.id)
           .eq('type', 'lost'),
-        // Count user's found items
         supabase
           .from('items')
           .select('id', { count: 'exact', head: true })
           .eq('finder_id', user.id)
           .eq('type', 'found'),
-        // Count user's pending claims
         supabase
           .from('claims')
           .select('id', { count: 'exact', head: true })
           .eq('claimant_id', user.id)
           .eq('status', 'pending'),
-        // Get user's 3 most recent items
         supabase
           .from('items')
           .select('id, title, type, kategori, status, created_at')
           .eq('finder_id', user.id)
           .order('created_at', { ascending: false })
           .limit(3),
-        // Get user's 3 most recent claims
         supabase
           .from('claims')
-          .select('id, status, created_at, items(id, title)')
+          .select('id, status, created_at, items(id, title, status)')
           .eq('claimant_id', user.id)
           .order('created_at', { ascending: false })
-          .limit(3),
+          .limit(5),
       ])
 
       if (lostRes.error) throw lostRes.error
@@ -152,16 +141,22 @@ const DashboardPage = () => {
 
   if (loading) {
     return (
-      <div className="flex flex-col items-center justify-center py-32">
-        <LoadingSpinner />
-        <p className="mt-4 text-sm text-gray-500">Memuat dashboard...</p>
+      <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8 animate-fade-in">
+        <div className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+          <div className="space-y-2">
+            <div className="h-8 w-44 animate-pulse rounded-xl bg-slate-200" />
+            <div className="h-4 w-60 animate-pulse rounded bg-slate-100" />
+          </div>
+          <div className="h-10 w-36 animate-pulse rounded-xl bg-slate-200" />
+        </div>
+        <DashboardSkeleton />
       </div>
     )
   }
 
   if (error) {
     return (
-      <div className="mx-auto max-w-2xl px-4 py-20 text-center">
+      <div className="mx-auto max-w-2xl px-4 py-20 text-center animate-fade-in">
         <p className="text-red-600 font-medium">{error}</p>
         <Button variant="outline" className="mt-4" onClick={fetchDashboardData}>
           <RefreshCw className="h-4 w-4" />
@@ -171,32 +166,66 @@ const DashboardPage = () => {
     )
   }
 
+  const readyPickupClaims = recentClaims.filter(
+    (c) => c.status === 'approved' && c.items && c.items.status !== 'returned'
+  )
+
   return (
-    <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
+    <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8 animate-fade-in">
       {/* Header */}
       <div className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-3xl font-bold text-gray-900">Dashboard</h1>
-          <p className="mt-2 text-gray-600">
-            Selamat datang, <span className="font-medium">{profile?.full_name || user?.email}</span>!
-            Kamu login sebagai{' '}
-            <span className="rounded-full bg-blue-100 px-2.5 py-0.5 text-xs font-medium text-blue-700">
+          <div className="flex items-center gap-3">
+            <h1 className="text-3xl font-bold text-gray-900">Dashboard</h1>
+            <span className="rounded-full bg-blue-600 px-3 py-1 text-xs font-semibold text-white shadow-sm">
               {roleLabels[userRole] ?? userRole ?? 'User'}
             </span>
+          </div>
+          <p className="mt-2 text-gray-500">
+            Selamat datang kembali, <span className="font-semibold text-gray-700">{profile?.full_name || user?.email}</span>!
           </p>
         </div>
-        <Link to="/items/create">
-          <Button>
-            <Plus className="h-4 w-4" />
-            Laporkan Barang
-          </Button>
-        </Link>
+        <Button to="/items/create">
+          <Plus className="h-4 w-4" aria-hidden="true" />
+          Laporkan Barang
+        </Button>
       </div>
 
-      {/* Weather Widget */}
-      <div className="mb-8">
-        <WeatherWidget />
-      </div>
+      {/* Handover Action Banner for Approved Claims */}
+      {readyPickupClaims.length > 0 && (
+        <div className="mb-8 rounded-2xl border-2 border-emerald-500 bg-emerald-50/80 p-5 sm:p-6 shadow-sm">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div className="flex items-start gap-3.5">
+              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-emerald-600 text-white shadow-sm">
+                <PackageCheck className="h-6 w-6" aria-hidden="true" />
+              </div>
+              <div>
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-100 px-2.5 py-0.5 text-xs font-bold text-emerald-800">
+                  Klaim Disetujui • Siap Diambil di Kampus
+                </span>
+                <h2 className="mt-1 text-base sm:text-lg font-bold text-gray-900">
+                  Ambil Barang di Posko Satpam UNSRI
+                </h2>
+                <p className="mt-1 text-sm text-emerald-900 leading-relaxed">
+                  Klaim kamu untuk <strong>{readyPickupClaims[0].items?.title}</strong> telah disetujui. Silakan ambil fisik barang di <strong>Posko Satpam UNSRI (Indralaya / Bukit Besar)</strong> pada jam operasional (08:00 – 16:30 WIB).
+                </p>
+                <div className="mt-3 flex flex-wrap gap-4 text-xs font-semibold text-emerald-800">
+                  <span>🪪 Bawa KPM / KTP Asli</span>
+                  <span>🔖 ID Klaim: #{readyPickupClaims[0].id}</span>
+                </div>
+              </div>
+            </div>
+            <Button
+              to="/my-claims"
+              variant="primary"
+              className="!bg-emerald-700 hover:!bg-emerald-800 shrink-0 self-start sm:self-center"
+            >
+              Buka Detail Klaim
+              <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            </Button>
+          </div>
+        </div>
+      )}
 
       {/* Stats Cards */}
       <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
@@ -205,60 +234,63 @@ const DashboardPage = () => {
           title="Barang Hilang"
           value={stats.lostItems}
           description="Laporan barang hilang kamu"
-          color="red"
+          color="bg-red-500"
         />
         <DashboardCard
           icon={Eye}
           title="Barang Temuan"
           value={stats.foundItems}
           description="Barang temuan yang kamu laporkan"
-          color="green"
+          color="bg-emerald-600"
         />
         <DashboardCard
           icon={ClipboardList}
           title="Klaim Pending"
           value={stats.pendingClaims}
           description="Klaim yang menunggu verifikasi"
-          color="yellow"
+          color="bg-amber-500"
         />
       </div>
 
       {/* Recent Activity */}
       <div className="mt-10 grid gap-8 lg:grid-cols-2">
         {/* Recent Items */}
-        <div className="rounded-xl border border-gray-200 bg-white shadow-sm">
-          <div className="flex items-center justify-between border-b border-gray-100 px-5 py-4">
-            <h2 className="text-base font-semibold text-gray-900">Laporan Terbaru</h2>
-            <Link to="/items" className="text-xs text-blue-600 hover:underline flex items-center gap-1">
+        <div className="rounded-2xl border border-gray-100 bg-white shadow-sm overflow-hidden">
+          <div className="flex items-center justify-between border-b border-gray-50 bg-gray-50 px-6 py-4">
+            <div className="flex items-center gap-2">
+              <TrendingUp className="h-4 w-4 text-blue-500" />
+              <h2 className="text-base font-bold text-gray-900">Laporan Terbaru</h2>
+            </div>
+            <Link to="/items" className="text-xs font-semibold text-blue-600 hover:text-blue-700 flex items-center gap-1 transition-colors">
               Lihat Semua <ArrowRight className="h-3 w-3" />
             </Link>
           </div>
 
           {recentItems.length === 0 ? (
-            <div className="flex flex-col items-center justify-center py-10 text-center">
-              <PackageSearch className="h-10 w-10 text-gray-300" />
-              <p className="mt-2 text-sm text-gray-500">Belum ada laporan barang.</p>
+            <div className="flex flex-col items-center justify-center py-12 text-center">
+              <PackageSearch className="h-10 w-10 text-gray-200" />
+              <p className="mt-3 text-sm text-gray-400">Belum ada laporan barang.</p>
             </div>
           ) : (
-            <div className="divide-y divide-gray-100">
+            <div className="divide-y divide-gray-50">
               {recentItems.map((item) => (
                 <Link
                   key={item.id}
                   to={`/items/${item.id}`}
-                  className="flex items-center justify-between px-5 py-3 hover:bg-gray-50 transition-colors"
+                  className="flex items-center justify-between px-6 py-4 hover:bg-blue-50/30 transition-all duration-200"
                 >
                   <div className="min-w-0">
-                    <p className="text-sm font-medium text-gray-900 truncate">{item.title}</p>
-                    <p className="text-xs text-gray-500">
+                    <p className="text-sm font-semibold text-gray-900 truncate">{item.title}</p>
+                    <p className="text-xs text-gray-400 mt-0.5">
                       {item.type === 'found' ? 'Ditemukan' : 'Hilang'} • {item.kategori} • {formatDate(item.created_at)}
                     </p>
                   </div>
-                  <span className={`ml-3 flex-shrink-0 rounded-full px-2 py-0.5 text-xs font-medium ${
+                  <span className={`ml-3 flex-shrink-0 rounded-full px-2.5 py-1 text-xs font-semibold ${
                     item.status === 'open'
-                      ? 'bg-green-100 text-green-700'
+                      ? 'bg-green-50 text-green-600'
                       : item.status === 'claimed'
-                        ? 'bg-yellow-100 text-yellow-700'
-                        : 'bg-gray-100 text-gray-500'
+                        ? 'bg-yellow-50 text-yellow-600'
+                        : 'bg-gray-50 text-gray-400'
                   }`}>
                     {item.status === 'open' ? 'Tersedia' : item.status === 'claimed' ? 'Diklaim' : 'Diserahkan'}
                   </span>
@@ -269,21 +301,24 @@ const DashboardPage = () => {
         </div>
 
         {/* Recent Claims */}
-        <div className="rounded-xl border border-gray-200 bg-white shadow-sm">
-          <div className="flex items-center justify-between border-b border-gray-100 px-5 py-4">
-            <h2 className="text-base font-semibold text-gray-900">Klaim Terbaru</h2>
-            <Link to="/my-claims" className="text-xs text-blue-600 hover:underline flex items-center gap-1">
+        <div className="rounded-2xl border border-gray-100 bg-white shadow-sm overflow-hidden">
+          <div className="flex items-center justify-between border-b border-gray-50 bg-gray-50 px-6 py-4">
+            <div className="flex items-center gap-2">
+              <ClipboardList className="h-4 w-4 text-blue-500" />
+              <h2 className="text-base font-bold text-gray-900">Klaim Terbaru</h2>
+            </div>
+            <Link to="/my-claims" className="text-xs font-semibold text-blue-600 hover:text-blue-700 flex items-center gap-1 transition-colors">
               Lihat Semua <ArrowRight className="h-3 w-3" />
             </Link>
           </div>
 
           {recentClaims.length === 0 ? (
-            <div className="flex flex-col items-center justify-center py-10 text-center">
-              <ClipboardList className="h-10 w-10 text-gray-300" />
-              <p className="mt-2 text-sm text-gray-500">Belum ada klaim yang diajukan.</p>
+            <div className="flex flex-col items-center justify-center py-12 text-center">
+              <ClipboardList className="h-10 w-10 text-gray-200" />
+              <p className="mt-3 text-sm text-gray-400">Belum ada klaim yang diajukan.</p>
             </div>
           ) : (
-            <div className="divide-y divide-gray-100">
+            <div className="divide-y divide-gray-50">
               {recentClaims.map((claim) => {
                 const StatusIcon = STATUS_ICON[claim.status] ?? Clock
                 const statusColor = STATUS_COLOR[claim.status] ?? 'text-gray-500'
@@ -293,15 +328,15 @@ const DashboardPage = () => {
                   <Link
                     key={claim.id}
                     to="/my-claims"
-                    className="flex items-center justify-between px-5 py-3 hover:bg-gray-50 transition-colors"
+                    className="flex items-center justify-between px-6 py-4 hover:bg-blue-50/30 transition-all duration-200"
                   >
                     <div className="min-w-0">
-                      <p className="text-sm font-medium text-gray-900 truncate">
+                      <p className="text-sm font-semibold text-gray-900 truncate">
                         {claim.items?.title ?? 'Barang tidak tersedia'}
                       </p>
-                      <p className="text-xs text-gray-500">{formatDate(claim.created_at)}</p>
+                      <p className="text-xs text-gray-400 mt-0.5">{formatDate(claim.created_at)}</p>
                     </div>
-                    <span className={`ml-3 flex-shrink-0 flex items-center gap-1 text-xs font-medium ${statusColor}`}>
+                    <span className={`ml-3 flex-shrink-0 flex items-center gap-1 text-xs font-semibold ${statusColor}`}>
                       <StatusIcon className="h-3.5 w-3.5" />
                       {statusLabel}
                     </span>

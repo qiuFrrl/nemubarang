@@ -20,3 +20,17 @@ export const registerSchema = z
     message: 'Password tidak cocok',
     path: ['confirmPassword'],
   })
+
+export const forgotPasswordSchema = z.object({
+  email: z.string().email('Format email tidak valid'),
+})
+
+export const resetPasswordSchema = z
+  .object({
+    password: z.string().min(6, 'Password baru minimal 6 karakter'),
+    confirmPassword: z.string().min(1, 'Konfirmasi password wajib diisi'),
+  })
+  .refine((data) => data.password === data.confirmPassword, {
+    message: 'Password tidak cocok',
+    path: ['confirmPassword'],
+  })

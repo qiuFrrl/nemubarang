@@ -83,7 +83,7 @@ const WeatherWidget = ({ className = '' }) => {
   if (loading) {
     return (
       <div
-        className={`flex items-center justify-center rounded-xl border border-blue-100 bg-gradient-to-r from-blue-50 to-sky-50 p-6 ${className}`}
+        className={`flex items-center justify-center rounded-xl border border-blue-100 bg-blue-50 p-6 ${className}`}
       >
         <LoadingSpinner />
         <span className="ml-3 text-sm text-blue-700">Memuat cuaca kampus...</span>
@@ -126,7 +126,7 @@ const WeatherWidget = ({ className = '' }) => {
 
   return (
     <div
-      className={`relative overflow-hidden rounded-2xl border border-blue-200 bg-gradient-to-br from-blue-600 to-indigo-700 p-6 text-white shadow-md ${className}`}
+      className={`relative overflow-hidden rounded-2xl border border-blue-200 bg-blue-600 p-6 text-white shadow-md ${className}`}
     >
       {/* Background Glow */}
       <div className="absolute -right-10 -top-10 h-40 w-40 rounded-full bg-white/10 blur-2xl" />

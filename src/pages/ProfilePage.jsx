@@ -4,20 +4,31 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { profileSchema } from '../schemas/profileSchema'
 import { useAuth } from '../context/AuthContext'
 import { supabase } from '../lib/supabaseClient'
-import { UserCircle, Mail, Shield, Calendar, Save, CheckCircle } from 'lucide-react'
+import {
+  UserCircle,
+  Mail,
+  Shield,
+  Calendar,
+  Save,
+  CheckCircle,
+  ShieldCheck,
+  LogOut,
+  KeyRound,
+} from 'lucide-react'
 import Input from '../components/ui/Input'
 import Button from '../components/ui/Button'
 import LoadingSpinner from '../components/ui/LoadingSpinner'
 
 const ProfilePage = () => {
-  const { user, profile, fetchProfile } = useAuth()
+  const { user, profile, fetchProfile, signOut } = useAuth()
   const [submitError, setSubmitError] = useState('')
   const [submitSuccess, setSubmitSuccess] = useState(false)
 
   const {
     register,
     handleSubmit,
-    formState: { errors, isSubmitting },
+    reset,
+    formState: { errors, isSubmitting, isDirty },
   } = useForm({
     resolver: zodResolver(profileSchema),
     values: {
@@ -50,8 +61,26 @@ const ProfilePage = () => {
 
   if (!profile) {
     return (
-      <div className="flex min-h-[50vh] items-center justify-center">
-        <LoadingSpinner />
+      <div className="mx-auto max-w-2xl px-4 py-10 sm:px-6 lg:px-8 animate-fade-in space-y-6">
+        <div className="flex items-center gap-4">
+          <div className="h-14 w-14 animate-pulse rounded-2xl bg-slate-200" />
+          <div className="space-y-2">
+            <div className="h-6 w-36 animate-pulse rounded-lg bg-slate-200" />
+            <div className="h-4 w-48 animate-pulse rounded bg-slate-100" />
+          </div>
+        </div>
+        <div className="rounded-2xl border border-gray-100 bg-white p-6 space-y-4 shadow-xs">
+          <div className="h-5 w-32 animate-pulse rounded bg-slate-200" />
+          <div className="space-y-3">
+            <div className="h-4 w-full animate-pulse rounded bg-slate-100" />
+            <div className="h-4 w-5/6 animate-pulse rounded bg-slate-100" />
+          </div>
+        </div>
+        <div className="rounded-2xl border border-gray-100 bg-white p-6 space-y-4 shadow-xs">
+          <div className="h-5 w-28 animate-pulse rounded bg-slate-200" />
+          <div className="h-11 w-full animate-pulse rounded-xl bg-slate-100" />
+          <div className="h-11 w-full animate-pulse rounded-xl bg-slate-100" />
+        </div>
       </div>
     )
   }
@@ -66,54 +95,74 @@ const ProfilePage = () => {
   }
 
   return (
-    <div className="mx-auto max-w-2xl px-4 py-8 sm:px-6 lg:px-8">
-      <div className="mb-6 flex items-center gap-3">
-        <UserCircle className="h-8 w-8 text-blue-600" />
-        <h1 className="text-2xl font-bold text-gray-900">Profil Saya</h1>
+    <div className="mx-auto max-w-2xl px-4 py-10 sm:px-6 lg:px-8 animate-fade-in">
+      {/* Header */}
+      <div className="mb-8 flex items-center gap-4">
+        <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-blue-600 shadow-sm">
+          <UserCircle className="h-7 w-7 text-white" />
+        </div>
+        <div>
+          <h1 className="text-2xl font-bold text-gray-900">Profil Saya</h1>
+          <p className="text-sm text-gray-500">Kelola informasi akun kamu</p>
+        </div>
       </div>
 
       {/* Info Akun (Read-Only) */}
-      <div className="mb-6 rounded-xl border border-gray-200 bg-white p-6 shadow-sm">
-        <h2 className="mb-4 text-lg font-semibold text-gray-800">Informasi Akun</h2>
-        <div className="space-y-3">
+      <div className="mb-6 rounded-2xl border border-gray-100 bg-white p-6 shadow-sm">
+        <h2 className="mb-5 text-base font-bold text-gray-900">Informasi Akun</h2>
+        <div className="space-y-4">
           <div className="flex items-center gap-3 text-sm">
-            <Mail className="h-4 w-4 text-gray-400" />
-            <span className="font-medium text-gray-600">Email:</span>
-            <span className="text-gray-900">{user.email}</span>
+            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-blue-50">
+              <Mail className="h-4 w-4 text-blue-500" />
+            </div>
+            <div>
+              <span className="text-xs font-semibold text-gray-600">Email</span>
+              <p className="font-medium text-gray-900">{user.email}</p>
+            </div>
           </div>
           <div className="flex items-center gap-3 text-sm">
-            <Shield className="h-4 w-4 text-gray-400" />
-            <span className="font-medium text-gray-600">Role:</span>
-            <span className="inline-flex rounded-full bg-blue-100 px-2.5 py-0.5 text-xs font-medium capitalize text-blue-800">
-              {profile.role}
-            </span>
+            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-indigo-50">
+              <Shield className="h-4 w-4 text-indigo-500" />
+            </div>
+            <div>
+              <span className="text-xs font-semibold text-gray-600">Peran Akun</span>
+              <p className="mt-0.5">
+                <span className="inline-flex rounded-full bg-blue-600 px-2.5 py-0.5 text-xs font-semibold text-white">
+                  {profile.role === 'admin' ? 'Admin Kampus' : 'Mahasiswa UNSRI'}
+                </span>
+              </p>
+            </div>
           </div>
           <div className="flex items-center gap-3 text-sm">
-            <Calendar className="h-4 w-4 text-gray-400" />
-            <span className="font-medium text-gray-600">Bergabung:</span>
-            <span className="text-gray-900">{formatDate(profile.created_at)}</span>
+            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-green-50">
+              <Calendar className="h-4 w-4 text-green-500" />
+            </div>
+            <div>
+              <span className="text-xs font-semibold text-gray-600">Bergabung Sejak</span>
+              <p className="font-medium text-gray-900">{formatDate(profile.created_at)}</p>
+            </div>
           </div>
         </div>
       </div>
 
       {/* Edit Form */}
-      <div className="rounded-xl border border-gray-200 bg-white p-6 shadow-sm">
-        <h2 className="mb-4 text-lg font-semibold text-gray-800">Edit Profil</h2>
+      <div className="rounded-2xl border border-gray-100 bg-white p-6 shadow-sm">
+        <h2 className="mb-5 text-base font-bold text-gray-900">Edit Profil</h2>
 
         {submitSuccess && (
-          <div className="mb-4 flex items-center gap-2 rounded-lg bg-green-50 px-4 py-3 text-sm text-green-700">
+          <div className="mb-5 flex items-center gap-2 rounded-xl bg-green-50 border border-green-100 px-4 py-3 text-sm font-medium text-green-700">
             <CheckCircle className="h-4 w-4" />
             Profil berhasil diperbarui!
           </div>
         )}
 
         {submitError && (
-          <div className="mb-4 rounded-lg bg-red-50 px-4 py-3 text-sm text-red-600">
+          <div className="mb-5 rounded-xl bg-red-50 border border-red-100 px-4 py-3 text-sm text-red-600">
             {submitError}
           </div>
         )}
 
-        <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
+        <form onSubmit={handleSubmit(onSubmit)} className="space-y-5">
           <Input
             label="Nama Lengkap"
             placeholder="Masukkan nama lengkap"
@@ -121,17 +170,35 @@ const ProfilePage = () => {
             register={register('full_name')}
           />
 
-          <Input
-            label="Nomor Telepon"
-            placeholder="Contoh: 08123456789"
-            error={errors.phone?.message}
-            register={register('phone')}
-          />
+          <div className="space-y-1.5">
+            <Input
+              label="Nomor Telepon"
+              type="tel"
+              inputMode="tel"
+              autoComplete="tel"
+              placeholder="Contoh: 08123456789"
+              error={errors.phone?.message}
+              register={register('phone')}
+            />
+            <p className="text-xs text-gray-500 flex items-start gap-1.5 leading-relaxed pt-1">
+              <ShieldCheck className="h-4 w-4 text-emerald-600 shrink-0 mt-0.5" />
+              Nomor telepon hanya digunakan oleh admin Posko Satpam UNSRI untuk koordinasi serah terima barang fisik dan tidak dipublikasikan ke publik.
+            </p>
+          </div>
 
-          <div className="pt-2">
-            <Button type="submit" disabled={isSubmitting}>
+          <div className="flex flex-col-reverse sm:flex-row items-center gap-3 pt-2">
+            <Button
+              type="button"
+              variant="outline"
+              disabled={isSubmitting || !isDirty}
+              className="w-full sm:w-auto"
+              onClick={() => reset()}
+            >
+              Batal
+            </Button>
+            <Button type="submit" disabled={isSubmitting} className="w-full sm:w-auto">
               {isSubmitting ? (
-                <LoadingSpinner />
+                <LoadingSpinner size="small" />
               ) : (
                 <>
                   <Save className="h-4 w-4" />
@@ -141,6 +208,47 @@ const ProfilePage = () => {
             </Button>
           </div>
         </form>
+      </div>
+
+      {/* Keamanan & Sesi Akun */}
+      <div className="mt-6 rounded-2xl border border-gray-100 bg-white p-6 shadow-sm">
+        <h2 className="mb-4 text-base font-bold text-gray-900">Keamanan & Sesi Akun</h2>
+        <div className="space-y-4">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 rounded-xl bg-gray-50 border border-gray-100">
+            <div className="flex items-center gap-3">
+              <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-blue-50 text-blue-600 shrink-0">
+                <KeyRound className="h-4 w-4" />
+              </div>
+              <div>
+                <h3 className="text-sm font-semibold text-gray-900">Kata Sandi</h3>
+                <p className="text-xs text-gray-500">Ubah kata sandi secara berkala untuk perlindungan akun.</p>
+              </div>
+            </div>
+            <Button to="/forgot-password" variant="outline" className="w-full sm:w-auto text-xs">
+              Reset Kata Sandi
+            </Button>
+          </div>
+
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 rounded-xl bg-red-50/40 border border-red-100">
+            <div className="flex items-center gap-3">
+              <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-red-50 text-red-600 shrink-0">
+                <LogOut className="h-4 w-4" />
+              </div>
+              <div>
+                <h3 className="text-sm font-semibold text-red-900">Keluar dari Akun</h3>
+                <p className="text-xs text-red-700/80">Akhiri sesi penggunaan NemuBarang di perangkat ini.</p>
+              </div>
+            </div>
+            <Button
+              type="button"
+              variant="danger"
+              onClick={signOut}
+              className="w-full sm:w-auto text-xs"
+            >
+              Keluar (Sign Out)
+            </Button>
+          </div>
+        </div>
       </div>
     </div>
   )
