@@ -80,6 +80,7 @@ const DashboardPage = () => {
   const [recentItems, setRecentItems] = useState([])
   const [recentClaims, setRecentClaims] = useState([])
   const [poskoUpdate, setPoskoUpdate] = useState(null)
+  const [dismissedPickupIds, setDismissedPickupIds] = useState(new Set())
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState(null)
 
@@ -181,8 +182,18 @@ const DashboardPage = () => {
   }
 
   const readyPickupClaims = recentClaims.filter(
-    (c) => c.status === 'approved' && c.items && c.items.status !== 'returned'
+    (c) =>
+      c.status === 'approved' &&
+      c.items &&
+      c.items.status !== 'returned' &&
+      !dismissedPickupIds.has(c.id) &&
+      localStorage.getItem(`ready-pickup-dismissed-${user.id}-${c.id}`) !== 'true'
   )
+
+  const dismissReadyPickup = (claimId) => {
+    localStorage.setItem(`ready-pickup-dismissed-${user.id}-${claimId}`, 'true')
+    setDismissedPickupIds((ids) => new Set([...ids, claimId]))
+  }
 
   const dismissPoskoUpdate = () => {
     if (!poskoUpdate) return
@@ -235,14 +246,25 @@ const DashboardPage = () => {
                 </div>
               </div>
             </div>
-            <Button
-              to="/my-claims"
-              variant="primary"
-              className="!bg-emerald-700 hover:!bg-emerald-800 shrink-0 self-start sm:self-center"
-            >
-              Buka Detail Klaim
-              <ArrowRight className="h-4 w-4" aria-hidden="true" />
-            </Button>
+            <div className="flex shrink-0 items-center gap-2 self-start sm:self-center">
+              <button
+                type="button"
+                onClick={() => dismissReadyPickup(readyPickupClaims[0].id)}
+                className="flex h-10 w-10 items-center justify-center rounded-xl border border-emerald-200 bg-white text-emerald-700 transition-colors hover:bg-emerald-100"
+                aria-label="Tandai pemberitahuan klaim sudah dibaca"
+                title="Tandai sudah dibaca"
+              >
+                <X className="h-4 w-4" aria-hidden="true" />
+              </button>
+              <Link
+                to="/my-claims"
+                onClick={() => dismissReadyPickup(readyPickupClaims[0].id)}
+                className="inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-700 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition-all hover:bg-emerald-800 active:scale-[0.98]"
+              >
+                Buka Detail Klaim
+                <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              </Link>
+            </div>
           </div>
         </div>
       )}
