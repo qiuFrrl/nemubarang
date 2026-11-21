@@ -48,6 +48,7 @@ const EditItemPage = () => {
   const [initialLoading, setInitialLoading] = useState(true)
   const [loadError, setLoadError] = useState(null)
   const [serverError, setServerError] = useState(null)
+  const [currentStatus, setCurrentStatus] = useState('open')
 
   const [existingImageUrl, setExistingImageUrl] = useState(null)
   const [imageFile, setImageFile] = useState(null)
@@ -110,6 +111,7 @@ const EditItemPage = () => {
           verification_answer: data.verification_answer || '',
           status: data.status || 'open',
         })
+        setCurrentStatus(data.status || 'open')
 
         if (data.image_url) {
           setExistingImageUrl(data.image_url)
@@ -187,7 +189,7 @@ const EditItemPage = () => {
         verification_question: formData.verification_question || null,
         verification_answer: formData.verification_answer || null,
         image_url: finalImageUrl,
-        status: formData.status || 'open',
+        status: isAdmin ? formData.status || 'open' : currentStatus,
       }
 
       const { error: updateError } = await supabase
@@ -325,23 +327,24 @@ const EditItemPage = () => {
             {errors.type && <p className="text-xs text-red-600">{errors.type.message}</p>}
           </div>
 
-          {/* Status */}
-          <div className="flex flex-col gap-1.5">
-            <label htmlFor="status" className="text-sm font-medium text-gray-700">
-              Status Barang
-            </label>
-            <select
-              id="status"
-              {...register('status')}
-              className="rounded-xl border border-gray-200 bg-gray-50/50 px-4 py-2.5 text-sm text-gray-700 shadow-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20 transition-colors"
-            >
-              {STATUS_OPTIONS.map(({ value, label }) => (
-                <option key={value} value={value}>
-                  {label}
-                </option>
-              ))}
-            </select>
-          </div>
+          {isAdmin && (
+            <div className="flex flex-col gap-1.5">
+              <label htmlFor="status" className="text-sm font-medium text-gray-700">
+                Status Barang
+              </label>
+              <select
+                id="status"
+                {...register('status')}
+                className="rounded-xl border border-gray-200 bg-gray-50/50 px-4 py-2.5 text-sm text-gray-700 shadow-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20 transition-colors"
+              >
+                {STATUS_OPTIONS.map(({ value, label }) => (
+                  <option key={value} value={value}>
+                    {label}
+                  </option>
+                ))}
+              </select>
+            </div>
+          )}
 
           {/* Judul */}
           <Input

@@ -204,12 +204,24 @@ const AdminClaimsPage = () => {
 
       if (updateError) throw updateError
 
-      // If approved, update item status to 'claimed'
       if (type === 'approve' && claim.items?.id) {
-        await supabase
+        const { error: itemUpdateError } = await supabase
           .from('items')
           .update({ status: 'claimed' })
           .eq('id', claim.items.id)
+
+        if (itemUpdateError) {
+          const { error: rollbackError } = await supabase
+            .from('claims')
+            .update({ status: 'pending', admin_note: null })
+            .eq('id', claimId)
+
+          if (rollbackError) {
+            throw new Error('Status barang gagal diperbarui dan status klaim tidak berhasil dikembalikan. Perbarui data untuk memeriksa status terbaru.')
+          }
+
+          throw new Error(`Klaim belum disetujui karena status barang gagal diperbarui: ${itemUpdateError.message}`)
+        }
       }
 
       // Update state locally

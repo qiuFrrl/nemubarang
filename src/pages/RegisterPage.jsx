@@ -30,13 +30,14 @@ const RegisterPage = () => {
       const normalizedError = error.message?.toLowerCase() ?? ''
       const phoneAlreadyUsed =
         normalizedError.includes('profiles_phone_unique') ||
-        normalizedError.includes('duplicate key') ||
-        normalizedError.includes('database error saving new user')
+        normalizedError.includes('duplicate key')
 
       return setServerError(
         phoneAlreadyUsed
           ? 'Nomor telepon telah digunakan.'
-          : error.message ?? 'Gagal mendaftar. Silakan coba lagi.'
+          : normalizedError.includes('database error saving new user')
+            ? 'Pendaftaran gagal diproses. Silakan coba lagi beberapa saat.'
+            : error.message ?? 'Gagal mendaftar. Silakan coba lagi.'
       )
     }
     if (data?.session) {

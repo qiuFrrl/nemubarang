@@ -49,7 +49,7 @@ const AdminDashboardPage = () => {
         feedbackRecentRes,
       ] = await Promise.all([
         supabase.from('items').select('id', { count: 'exact', head: true }),
-        supabase.from('items').select('id', { count: 'exact', head: true }).in('status', ['returned', 'handed_over']),
+        supabase.from('items').select('id', { count: 'exact', head: true }).eq('status', 'returned'),
         supabase.from('profiles').select('id', { count: 'exact', head: true }),
         supabase.from('claims').select('id', { count: 'exact', head: true }).eq('status', 'pending'),
         supabase.from('claims').select('id, items(id, status)').eq('status', 'approved'),
