@@ -50,7 +50,16 @@ const ProfilePage = () => {
       .eq('id', user.id)
 
     if (error) {
-      setSubmitError(error.message)
+      const normalizedError = error.message?.toLowerCase() ?? ''
+      const phoneAlreadyUsed =
+        normalizedError.includes('profiles_phone_unique') ||
+        normalizedError.includes('duplicate key')
+
+      setSubmitError(
+        phoneAlreadyUsed
+          ? 'Nomor telepon telah digunakan.'
+          : error.message
+      )
       return
     }
 

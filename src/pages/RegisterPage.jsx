@@ -26,7 +26,19 @@ const RegisterPage = () => {
   const onSubmit = async ({ fullName, email, phone, password }) => {
     setServerError('')
     const { data, error } = await signUp({ email, password, fullName, phone })
-    if (error) return setServerError(error.message ?? 'Gagal mendaftar. Silakan coba lagi.')
+    if (error) {
+      const normalizedError = error.message?.toLowerCase() ?? ''
+      const phoneAlreadyUsed =
+        normalizedError.includes('profiles_phone_unique') ||
+        normalizedError.includes('duplicate key') ||
+        normalizedError.includes('database error saving new user')
+
+      return setServerError(
+        phoneAlreadyUsed
+          ? 'Nomor telepon telah digunakan.'
+          : error.message ?? 'Gagal mendaftar. Silakan coba lagi.'
+      )
+    }
     if (data?.session) {
       navigate('/dashboard')
     } else {
