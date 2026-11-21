@@ -16,9 +16,6 @@ import { supabase } from '../lib/supabaseClient';
 import { useAuth } from '../context/AuthContext';
 import Button from '../components/ui/Button';
 
-/* ═══════════════════════════════════════════════════
-   HomePage
-   ═══════════════════════════════════════════════════ */
 const HomePage = () => {
   const { user } = useAuth();
   const navigate = useNavigate();
@@ -32,7 +29,7 @@ const HomePage = () => {
 
   return (
     <div className="animate-fade-in">
-      {/* ── Hero ────────────────────────────────────────────── */}
+     
       <section className="relative overflow-hidden bg-blue-700 text-white">
         <div className="relative mx-auto max-w-7xl px-4 py-20 sm:px-6 sm:py-28 lg:px-8">
           <div className="mx-auto max-w-3xl text-center">
@@ -46,7 +43,6 @@ const HomePage = () => {
               pencari barang hilang dengan verifikasi aman.
             </p>
 
-            {/* Instant search bar */}
             <form onSubmit={handleSearch} className="mt-10 mx-auto max-w-xl">
               <div className="flex items-center gap-2 rounded-2xl bg-white p-1.5 shadow-lg shadow-blue-900/20 focus-within:ring-2 focus-within:ring-blue-300 transition-shadow">
                 <Search className="ml-3 h-5 w-5 text-gray-400 shrink-0" />
@@ -68,7 +64,6 @@ const HomePage = () => {
               </div>
             </form>
 
-            {/* Auth-aware CTA */}
             <div className="mt-8 flex flex-col items-center gap-3 sm:flex-row sm:justify-center">
               {user ? (
                 <>
@@ -111,7 +106,7 @@ const HomePage = () => {
           </div>
         </div>
 
-        {/* Wave divider */}
+        
         <div className="absolute bottom-0 left-0 right-0">
           <svg viewBox="0 0 1440 80" fill="none" className="w-full">
             <path
@@ -122,24 +117,20 @@ const HomePage = () => {
         </div>
       </section>
 
-      {/* ── Campus Stats Strip ──────────────────────────────── */}
       <CampusStats />
 
-      {/* ── Recent Items Feed ───────────────────────────────── */}
+     
       <RecentItems />
 
-      {/* ── How It Works ────────────────────────────────────── */}
+    
       <HowItWorks />
 
-      {/* ── Feedback ────────────────────────────────────────── */}
+      
       <FeedbackSection />
     </div>
   );
 };
 
-/* ═══════════════════════════════════════════════════
-   CampusStats — live data replacing WeatherWidget
-   ═══════════════════════════════════════════════════ */
 const CampusStats = () => {
   const [stats, setStats] = useState({ total: 0, returned: 0, active: 0 });
   const [loaded, setLoaded] = useState(false);
@@ -152,11 +143,12 @@ const CampusStats = () => {
           supabase
             .from('items')
             .select('*', { count: 'exact', head: true })
-            .in('status', ['returned', 'handed_over']),
+            .eq('status', 'returned'),
           supabase
             .from('items')
             .select('*', { count: 'exact', head: true })
-            .eq('status', 'available'),
+            .eq('type', 'lost')
+            .eq('status', 'open'),
         ]);
         setStats({
           total: totalRes.count ?? 0,
@@ -164,7 +156,7 @@ const CampusStats = () => {
           active: activeRes.count ?? 0,
         });
       } catch {
-        /* silent */
+       
       } finally {
         setLoaded(true);
       }
@@ -194,9 +186,7 @@ const StatCell = ({ value, label, color, loaded }) => (
   </div>
 );
 
-/* ═══════════════════════════════════════════════════
-   RecentItems — latest available items
-   ═══════════════════════════════════════════════════ */
+
 const RecentItems = () => {
   const [items, setItems] = useState([]);
   const [loading, setLoading] = useState(true);
