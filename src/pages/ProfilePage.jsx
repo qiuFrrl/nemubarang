@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { profileSchema } from '../schemas/profileSchema'
+import { resetPasswordSchema } from '../schemas/authSchema'
 import { useAuth } from '../context/AuthContext'
 import { supabase } from '../lib/supabaseClient'
 import {
@@ -20,9 +21,11 @@ import Button from '../components/ui/Button'
 import LoadingSpinner from '../components/ui/LoadingSpinner'
 
 const ProfilePage = () => {
-  const { user, profile, fetchProfile, signOut } = useAuth()
+  const { user, profile, fetchProfile, signOut, updatePassword } = useAuth()
   const [submitError, setSubmitError] = useState('')
   const [submitSuccess, setSubmitSuccess] = useState(false)
+  const [passwordError, setPasswordError] = useState('')
+  const [passwordSuccess, setPasswordSuccess] = useState(false)
 
   const {
     register,
@@ -35,6 +38,16 @@ const ProfilePage = () => {
       full_name: profile?.full_name ?? '',
       phone: profile?.phone ?? '',
     },
+  })
+
+  const {
+    register: registerPassword,
+    handleSubmit: handlePasswordSubmit,
+    reset: resetPasswordForm,
+    formState: { errors: passwordErrors, isSubmitting: isPasswordSubmitting },
+  } = useForm({
+    resolver: zodResolver(resetPasswordSchema),
+    defaultValues: { password: '', confirmPassword: '' },
   })
 
   const onSubmit = async (formData) => {
@@ -66,6 +79,20 @@ const ProfilePage = () => {
     await fetchProfile(user.id)
     setSubmitSuccess(true)
     setTimeout(() => setSubmitSuccess(false), 3000)
+  }
+
+  const onPasswordSubmit = async ({ password }) => {
+    setPasswordError('')
+    setPasswordSuccess(false)
+
+    const { error } = await updatePassword(password)
+    if (error) {
+      setPasswordError(error.message || 'Gagal mengubah kata sandi. Silakan coba lagi.')
+      return
+    }
+
+    setPasswordSuccess(true)
+    resetPasswordForm()
   }
 
   if (!profile) {
@@ -230,13 +257,45 @@ const ProfilePage = () => {
               </div>
               <div>
                 <h3 className="text-sm font-semibold text-gray-900">Kata Sandi</h3>
-                <p className="text-xs text-gray-500">Ubah kata sandi secara berkala untuk perlindungan akun.</p>
+                <p className="text-xs text-gray-500">Ubah kata sandi akun kamu secara langsung.</p>
               </div>
             </div>
-            <Button to="/forgot-password" variant="outline" className="w-full sm:w-auto text-xs">
-              Reset Kata Sandi
-            </Button>
+            {passwordSuccess && (
+              <p className="text-sm font-medium text-emerald-700">Kata sandi berhasil diubah.</p>
+            )}
           </div>
+
+          {passwordError && (
+            <div className="mt-4 rounded-xl border border-red-100 bg-red-50 px-4 py-3 text-sm text-red-600" role="alert">
+              {passwordError}
+            </div>
+          )}
+
+          <form onSubmit={handlePasswordSubmit(onPasswordSubmit)} className="mt-4 grid gap-4 sm:grid-cols-2">
+            <Input
+              label="Kata Sandi Baru"
+              id="newPassword"
+              type="password"
+              autoComplete="new-password"
+              placeholder="Minimal 6 karakter"
+              register={registerPassword('password')}
+              error={passwordErrors.password?.message}
+            />
+            <Input
+              label="Konfirmasi Kata Sandi Baru"
+              id="confirmNewPassword"
+              type="password"
+              autoComplete="new-password"
+              placeholder="Ulangi kata sandi baru"
+              register={registerPassword('confirmPassword')}
+              error={passwordErrors.confirmPassword?.message}
+            />
+            <div className="sm:col-span-2">
+              <Button type="submit" disabled={isPasswordSubmitting} className="w-full sm:w-auto">
+                {isPasswordSubmitting ? 'Menyimpan...' : 'Ubah Kata Sandi'}
+              </Button>
+            </div>
+          </form>
 
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 rounded-xl bg-red-50/40 border border-red-100">
             <div className="flex items-center gap-3">
