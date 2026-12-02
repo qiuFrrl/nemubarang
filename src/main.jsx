@@ -5,6 +5,7 @@ import { AuthProvider } from './context/AuthContext';
 import ErrorBoundary from './components/common/ErrorBoundary';
 import App from './App';
 import './index.css';
+import { Analytics } from '@vercel/analytics/react'
 
 const rootElement = document.getElementById('root');
 
@@ -14,6 +15,7 @@ createRoot(rootElement).render(
       <BrowserRouter>
         <AuthProvider>
           <App />
+          <Analytics />
         </AuthProvider>
       </BrowserRouter>
     </ErrorBoundary>
