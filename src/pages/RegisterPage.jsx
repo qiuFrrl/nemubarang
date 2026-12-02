@@ -180,7 +180,7 @@ const RegisterPage = () => {
                     </span>
                   </div>
                   <p className="text-xs text-gray-600">
-                    Unggah foto KPM UNSRI atau KTP satu kali saat pendaftaran agar tidak perlu mengunggah ulang saat mengklaim barang. Hanya admin yang dapat melihat foto ini.
+                    Unggah foto KPM UNSRI atau KTP. Hanya admin yang dapat melihat foto ini.
                   </p>
 
                   <PhotoUploadField
