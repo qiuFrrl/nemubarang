@@ -4,6 +4,10 @@ import {
   PlayCircle,
   Volume2,
   VolumeX,
+  CheckCircle2,
+  ShieldCheck,
+  Clock,
+  MapPin,
 } from 'lucide-react'
 import guideVideo from '../assets/videos/WhatsApp Video 2026-12-02 at 23.35.03.mp4'
 import guideAudio from '../assets/audio/3_03 PM (mp3cut.net).mp3'
@@ -50,6 +54,7 @@ const PanduanPage = () => {
           <h1 className="text-3xl font-bold text-gray-900">Panduan Penggunaan NemuBarang</h1>
           <p className="mt-2 text-gray-600">
             Tonton video panduan berikut untuk melihat alur pelaporan dan klaim barang di NemuBarang.
+            Tonton video panduan dan ikuti tata cara pelaporan serta pengambilan barang di Posko Satpam UNSRI.
           </p>
         </div>
         <Button to="/items" variant="primary" className="w-full sm:w-auto shrink-0">
@@ -118,6 +123,85 @@ const PanduanPage = () => {
             controls
             loop
             className="w-full h-9"
+          />
+        </div>
+      </section>
+
+      <div className="grid gap-6 md:grid-cols-2">
+        <section className="rounded-2xl border border-gray-200 bg-white p-6 shadow-xs">
+          <h2 className="text-lg font-bold text-gray-900 mb-4 flex items-center gap-2">
+            <CheckCircle2 className="h-5 w-5 text-blue-600" aria-hidden="true" />
+            Langkah Klaim Barang Temuan
+          </h2>
+          <ol className="list-decimal list-inside space-y-2.5 text-sm text-gray-700 leading-relaxed">
+            <li>Daftar akun dan unggah foto KPM/KTP satu kali saat registrasi.</li>
+            <li>Cari barang milikmu di halaman Daftar Barang menggunakan kata kunci atau filter kategori.</li>
+            <li>Buka detail barang dan jawab pertanyaan verifikasi kepemilikan dengan jelas.</li>
+            <li>Tunggu admin memverifikasi kecocokan jawaban serta identitas akunmu.</li>
+            <li>Jika disetujui, bawa KPM/KTP asli dan tunjukkan kode tiket di Posko Satpam UNSRI.</li>
+          </ol>
+        </section>
+
+        <section className="rounded-2xl border border-gray-200 bg-white p-6 shadow-xs">
+          <h2 className="text-lg font-bold text-gray-900 mb-4 flex items-center gap-2">
+            <ShieldCheck className="h-5 w-5 text-emerald-600" aria-hidden="true" />
+            Syarat & Ketentuan Serah Terima
+          </h2>
+          <ul className="list-disc list-inside space-y-2.5 text-sm text-gray-700 leading-relaxed">
+            <li>Wajib membawa kartu identitas asli (KPM UNSRI atau KTP) saat pengambilan.</li>
+            <li>Menunjukkan kode tiket klaim berstatus Disetujui di halaman Klaim Saya.</li>
+            <li>Pengambilan barang hanya dilakukan di Posko Satpam resmi pada jam operasional.</li>
+            <li>Barang elektronik/berharga akan dicocokkan ciri khususnya oleh petugas posko.</li>
+          </ul>
+        </section>
+      </div>
+
+      <section className="rounded-2xl border border-gray-200 bg-white p-6 shadow-xs space-y-4">
+        <div className="flex items-center gap-2">
+          <Clock className="h-5 w-5 text-blue-600" aria-hidden="true" />
+          <h2 className="text-lg font-bold text-gray-900">Jadwal & Lokasi Posko Satpam UNSRI</h2>
+        </div>
+
+        <div className="overflow-x-auto rounded-xl border border-gray-200">
+          <table className="w-full text-left text-sm">
+            <thead className="bg-gray-50 text-xs font-semibold uppercase text-gray-600 border-b border-gray-200">
+              <tr>
+                <th className="px-4 py-3">Kampus</th>
+                <th className="px-4 py-3">Titik Posko</th>
+                <th className="px-4 py-3">Jam Operasional</th>
+                <th className="px-4 py-3">Layanan</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-gray-100 text-gray-700">
+              <tr className="hover:bg-gray-50/60">
+                <td className="px-4 py-3 font-semibold text-gray-900">UNSRI Indralaya</td>
+                <td className="px-4 py-3">Posko Satpam </td>
+                <td className="px-4 py-3">Senin – Jumat, 08:00 – 16:00 WIB</td>
+                <td className="px-4 py-3">Penitipan & Serah Terima</td>
+              </tr>
+              <tr className="hover:bg-gray-50/60">
+                <td className="px-4 py-3 font-semibold text-gray-900">UNSRI Bukit Besar</td>
+                <td className="px-4 py-3">Posko Satpam </td>
+                <td className="px-4 py-3">Senin – Jumat, 08:00 – 16:00 WIB</td>
+                <td className="px-4 py-3">Penitipan & Serah Terima</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section className="rounded-2xl border border-gray-200 bg-white p-6 shadow-xs space-y-4">
+        <div className="flex items-center gap-2">
+          <MapPin className="h-5 w-5 text-blue-600" aria-hidden="true" />
+          <h2 className="text-lg font-bold text-gray-900">Peta Lokasi Kampus UNSRI Indralaya</h2>
+        </div>
+        <div className="overflow-hidden rounded-xl border border-gray-200">
+          <iframe
+            title="Peta Lokasi Universitas Sriwijaya Indralaya"
+            src="https://www.google.com/maps?q=Universitas+Sriwijaya+Indralaya&output=embed"
+            className="w-full h-72 border-0"
+            loading="lazy"
+            referrerPolicy="no-referrer-when-downgrade"
           />
         </div>
       </section>
