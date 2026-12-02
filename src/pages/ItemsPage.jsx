@@ -24,6 +24,9 @@ const KATEGORI_OPTIONS = [
   { value: 'dompet', label: 'Dompet' },
   { value: 'pakaian', label: 'Pakaian' },
   { value: 'kunci', label: 'Kunci' },
+  { value: 'tumbler', label: 'Botol / Tumbler' },
+  { value: 'aksesoris', label: 'Aksesoris' },
+  { value: 'buku', label: 'Buku & Alat Tulis' },
   { value: 'lainnya', label: 'Lainnya' },
 ]
 
@@ -51,6 +54,9 @@ const KATEGORI_BADGE_COLORS = {
   dompet: 'bg-emerald-50 text-emerald-600',
   pakaian: 'bg-pink-50 text-pink-600',
   kunci: 'bg-orange-50 text-orange-600',
+  tumbler: 'bg-cyan-50 text-cyan-600',
+  aksesoris: 'bg-indigo-50 text-indigo-600',
+  buku: 'bg-teal-50 text-teal-600',
   lainnya: 'bg-gray-50 text-gray-500',
 }
 

@@ -25,6 +25,9 @@ const KATEGORI_LABELS = {
   dompet: 'Dompet',
   pakaian: 'Pakaian',
   kunci: 'Kunci',
+  tumbler: 'Botol / Tumbler',
+  aksesoris: 'Aksesoris',
+  buku: 'Buku & Alat Tulis',
   lainnya: 'Lainnya',
 }
 

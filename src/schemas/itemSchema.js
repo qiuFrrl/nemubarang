@@ -7,6 +7,9 @@ export const KATEGORI_VALUES = [
   'dompet',
   'pakaian',
   'kunci',
+  'tumbler',
+  'aksesoris',
+  'buku',
   'lainnya',
 ]
 

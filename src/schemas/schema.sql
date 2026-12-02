@@ -19,7 +19,8 @@ create table public.items (
   description text,
   type text not null default 'found' check (type in ('found','lost')),
   kategori text not null default 'lainnya'
-    check (kategori in ('elektronik','dokumen','tas','dompet','pakaian','kunci','lainnya')),
+    -- Kategori barang hilang/temuan kampus UNSRI (termasuk tambahan tumbler, aksesoris, dan buku)
+    check (kategori in ('elektronik','dokumen','tas','dompet','pakaian','kunci','tumbler','aksesoris','buku','lainnya')),
   location text,
   event_date date,
   image_url text,
