@@ -140,9 +140,18 @@ create policy "claims_delete" on public.claims for delete to authenticated
 
 -- 4. STORAGE (foto barang & foto KPM/KTP registrasi)
 
-insert into storage.buckets (id, name, public)
-values ('item-photos', 'item-photos', true)
-on conflict do nothing;
+-- Validasi sisi server di Supabase Storage: membatasi ukuran maksimal 5MB (5242880 bytes) dan hanya mengizinkan format gambar (JPEG, PNG, WEBP)
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values (
+  'item-photos',
+  'item-photos',
+  true,
+  5242880,
+  array['image/jpeg', 'image/png', 'image/webp']
+)
+on conflict (id) do update set
+  file_size_limit = excluded.file_size_limit,
+  allowed_mime_types = excluded.allowed_mime_types;
 
 create policy "photos_upload" on storage.objects for insert to authenticated
   with check (bucket_id = 'item-photos');

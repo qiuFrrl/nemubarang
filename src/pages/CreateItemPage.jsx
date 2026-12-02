@@ -8,12 +8,11 @@ import { itemSchema, KATEGORI_VALUES, TYPE_VALUES } from '../schemas/itemSchema'
 import {
   ArrowLeft,
   Upload,
-  ImagePlus,
-  X,
   ShieldCheck,
 } from 'lucide-react'
 import Button from '../components/ui/Button'
 import Input from '../components/ui/Input'
+import PhotoUploadField from '../components/ui/PhotoUploadField'
 
 const KATEGORI_LABELS = {
   elektronik: 'Elektronik',
@@ -36,6 +35,7 @@ const CreateItemPage = () => {
 
   const [imageFile, setImageFile] = useState(null)
   const [imagePreview, setImagePreview] = useState(null)
+  const [imageError, setImageError] = useState('')
   const [serverError, setServerError] = useState(null)
 
   const {
@@ -59,18 +59,11 @@ const CreateItemPage = () => {
 
   const selectedType = watch('type', 'found')
 
-  const handleImageChange = (e) => {
-    const file = e.target.files?.[0]
-    if (!file) return
-
-    if (file.size > 5 * 1024 * 1024) {
-      setServerError('Ukuran foto maksimal 5MB.')
-      return
-    }
-
+  const handleSelectImage = (file) => {
+    if (imagePreview) URL.revokeObjectURL(imagePreview)
     setImageFile(file)
     setImagePreview(URL.createObjectURL(file))
-    setServerError(null)
+    setImageError('')
   }
 
   const removeImage = () => {
@@ -311,32 +304,15 @@ const CreateItemPage = () => {
               Foto Barang <span className="text-gray-400 font-normal">(opsional, maks 5MB)</span>
             </label>
 
-            {imagePreview ? (
-              <div className="relative w-full overflow-hidden rounded-2xl border border-gray-100 shadow-sm">
-                <img src={imagePreview} alt="Preview Barang" className="h-48 w-full object-cover" />
-                <button
-                  type="button"
-                  onClick={removeImage}
-                  className="absolute right-3 top-3 min-h-[44px] min-w-[44px] flex items-center justify-center rounded-full bg-black/60 p-2 text-white hover:bg-black/80 transition-colors cursor-pointer"
-                  aria-label="Hapus foto"
-                >
-                  <X className="h-5 w-5" aria-hidden="true" />
-                </button>
-              </div>
-            ) : (
-              <label className="flex cursor-pointer flex-col items-center gap-3 rounded-2xl border-2 border-dashed border-gray-200 py-10 transition-all duration-200 hover:border-blue-400 hover:bg-blue-50/30">
-                <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-gray-100">
-                  <ImagePlus className="h-6 w-6 text-gray-400" aria-hidden="true" />
-                </div>
-                <span className="text-sm text-gray-500">Klik untuk upload foto atau jepret kamera</span>
-                <input
-                  type="file"
-                  accept="image/*"
-                  onChange={handleImageChange}
-                  className="hidden"
-                />
-              </label>
-            )}
+            <PhotoUploadField
+              previewUrl={imagePreview}
+              onSelectFile={handleSelectImage}
+              onRemove={removeImage}
+              error={imageError}
+              onError={setImageError}
+              previewAlt="Preview Barang"
+              previewVariant="cover"
+            />
           </div>
 
           {/* Submit */}

@@ -7,6 +7,7 @@ import { supabase } from '../lib/supabaseClient'
 import { registerSchema } from '../schemas/authSchema'
 import Input from '../components/ui/Input'
 import Button from '../components/ui/Button'
+import PhotoUploadField from '../components/ui/PhotoUploadField'
 import {
   UserPlus,
   AlertCircle,
@@ -15,8 +16,6 @@ import {
   ArrowRight,
   FileBadge,
   ShieldCheck,
-  UploadCloud,
-  X,
 } from 'lucide-react'
 
 const RegisterPage = () => {
@@ -29,20 +28,7 @@ const RegisterPage = () => {
   const [identityPreview, setIdentityPreview] = useState(null)
   const [identityError, setIdentityError] = useState('')
 
-  const handleIdentityChange = (e) => {
-    const file = e.target.files?.[0]
-    if (!file) return
-
-    if (file.size > 5 * 1024 * 1024) {
-      setIdentityError('Ukuran foto KPM/KTP maksimal 5MB.')
-      return
-    }
-
-    if (!['image/jpeg', 'image/png', 'image/webp', 'image/jpg'].includes(file.type)) {
-      setIdentityError('Format file harus berupa gambar (JPG, PNG, atau WEBP).')
-      return
-    }
-
+  const handleSelectIdentity = (file) => {
     if (identityPreview) URL.revokeObjectURL(identityPreview)
     setIdentityFile(file)
     setIdentityPreview(URL.createObjectURL(file))
@@ -197,39 +183,15 @@ const RegisterPage = () => {
                     Unggah foto KPM UNSRI atau KTP satu kali saat pendaftaran agar tidak perlu mengunggah ulang saat mengklaim barang. Hanya admin yang dapat melihat foto ini.
                   </p>
 
-                  {identityPreview ? (
-                    <div className="relative mt-1 overflow-hidden rounded-xl border border-gray-200 bg-gray-50 p-2">
-                      <img
-                        src={identityPreview}
-                        alt="Preview KPM/KTP"
-                        className="h-36 w-full rounded-lg object-contain bg-white"
-                      />
-                      <button
-                        type="button"
-                        onClick={removeIdentityPhoto}
-                        className="absolute top-2 right-2 min-h-[44px] min-w-[44px] flex items-center justify-center rounded-full bg-red-600 text-white shadow-md hover:bg-red-700 active:scale-95 transition-all focus:ring-2 focus:ring-red-400 focus:outline-none"
-                        aria-label="Hapus foto identitas"
-                      >
-                        <X className="h-4 w-4" />
-                      </button>
-                    </div>
-                  ) : (
-                    <label className="mt-1 flex flex-col items-center justify-center rounded-xl border-2 border-dashed border-gray-300 bg-gray-50/60 p-4 text-center cursor-pointer hover:border-blue-500 hover:bg-blue-50/20 transition-all">
-                      <UploadCloud className="h-6 w-6 text-gray-400 mb-1" aria-hidden="true" />
-                      <span className="text-xs font-semibold text-gray-700">Pilih Foto KPM atau KTP</span>
-                      <span className="text-xs text-gray-500 mt-0.5">JPG, PNG, atau WEBP (Maks. 5MB)</span>
-                      <input
-                        type="file"
-                        accept="image/jpeg,image/png,image/webp,image/jpg"
-                        onChange={handleIdentityChange}
-                        className="hidden"
-                      />
-                    </label>
-                  )}
-
-                  {identityError && (
-                    <p className="text-xs text-red-600" role="alert">{identityError}</p>
-                  )}
+                  <PhotoUploadField
+                    previewUrl={identityPreview}
+                    onSelectFile={handleSelectIdentity}
+                    onRemove={removeIdentityPhoto}
+                    error={identityError}
+                    onError={setIdentityError}
+                    previewAlt="Preview KPM/KTP"
+                    previewVariant="contain"
+                  />
                 </div>
 
                 <Button type="submit" disabled={isSubmitting} className="mt-1 w-full !py-3">

@@ -8,8 +8,6 @@ import { itemSchema, KATEGORI_VALUES, TYPE_VALUES } from '../schemas/itemSchema'
 import {
   ArrowLeft,
   Save,
-  ImagePlus,
-  X,
   Trash2,
   AlertTriangle,
   Pencil,
@@ -18,6 +16,7 @@ import {
 import Button from '../components/ui/Button'
 import Input from '../components/ui/Input'
 import LoadingSpinner from '../components/ui/LoadingSpinner'
+import PhotoUploadField from '../components/ui/PhotoUploadField'
 
 const KATEGORI_LABELS = {
   elektronik: 'Elektronik',
@@ -53,6 +52,7 @@ const EditItemPage = () => {
   const [existingImageUrl, setExistingImageUrl] = useState(null)
   const [imageFile, setImageFile] = useState(null)
   const [imagePreview, setImagePreview] = useState(null)
+  const [imageError, setImageError] = useState('')
 
   const [showDeleteModal, setShowDeleteModal] = useState(false)
   const [deleting, setDeleting] = useState(false)
@@ -128,18 +128,11 @@ const EditItemPage = () => {
     }
   }, [id, user, isAdmin, reset])
 
-  const handleImageChange = (e) => {
-    const file = e.target.files?.[0]
-    if (!file) return
-
-    if (file.size > 5 * 1024 * 1024) {
-      setServerError('Ukuran foto maksimal 5MB.')
-      return
-    }
-
+  const handleSelectImage = (file) => {
+    if (imagePreview) URL.revokeObjectURL(imagePreview)
     setImageFile(file)
     setImagePreview(URL.createObjectURL(file))
-    setServerError(null)
+    setImageError('')
   }
 
   const removeSelectedImage = () => {
@@ -478,45 +471,16 @@ const EditItemPage = () => {
               Foto Barang <span className="text-gray-400 font-normal">(opsional, maks 5MB)</span>
             </label>
 
-            {imagePreview ? (
-              <div className="relative w-full overflow-hidden rounded-2xl border border-gray-100 shadow-sm">
-                <img src={imagePreview} alt="Foto Baru" className="h-48 w-full object-cover" />
-                <button
-                  type="button"
-                  onClick={removeSelectedImage}
-                  className="absolute right-3 top-3 min-h-[44px] min-w-[44px] flex items-center justify-center rounded-full bg-black/60 p-2 text-white hover:bg-black/80 transition-colors cursor-pointer"
-                  aria-label="Hapus foto baru"
-                >
-                  <X className="h-5 w-5" aria-hidden="true" />
-                </button>
-              </div>
-            ) : existingImageUrl ? (
-              <div className="relative w-full overflow-hidden rounded-2xl border border-gray-100 shadow-sm">
-                <img src={existingImageUrl} alt="Foto Saat Ini" className="h-48 w-full object-cover" />
-                <button
-                  type="button"
-                  onClick={removeExistingImage}
-                  className="absolute right-3 top-3 min-h-[44px] min-w-[44px] flex items-center justify-center rounded-full bg-red-600 p-2 text-white hover:bg-red-700 transition-colors cursor-pointer"
-                  aria-label="Hapus foto saat ini"
-                  title="Hapus foto saat ini"
-                >
-                  <Trash2 className="h-5 w-5" aria-hidden="true" />
-                </button>
-              </div>
-            ) : (
-              <label className="flex cursor-pointer flex-col items-center gap-3 rounded-2xl border-2 border-dashed border-gray-200 py-10 transition-all duration-200 hover:border-blue-400 hover:bg-blue-50/30">
-                <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-gray-100">
-                  <ImagePlus className="h-6 w-6 text-gray-400" />
-                </div>
-                <span className="text-sm text-gray-500">Klik untuk upload foto baru</span>
-                <input
-                  type="file"
-                  accept="image/*"
-                  onChange={handleImageChange}
-                  className="hidden"
-                />
-              </label>
-            )}
+            <PhotoUploadField
+              previewUrl={imagePreview || existingImageUrl}
+              onSelectFile={handleSelectImage}
+              onRemove={imagePreview ? removeSelectedImage : removeExistingImage}
+              error={imageError}
+              onError={setImageError}
+              previewAlt={imagePreview ? 'Foto Baru' : 'Foto Saat Ini'}
+              previewVariant="cover"
+              isExisting={!imagePreview && Boolean(existingImageUrl)}
+            />
           </div>
 
           {/* Submit */}
