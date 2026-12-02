@@ -108,7 +108,7 @@ const AdminClaimsPage = () => {
       const { data, error: fetchError } = await supabase
         .from('claims')
         .select(
-          '*, items(id, title, type, kategori, status, image_url, verification_question, verification_answer, finder_id), profiles:claimant_id(id, full_name, email, phone)'
+          '*, items(id, title, type, kategori, status, image_url, verification_question, verification_answer, finder_id), profiles:claimant_id(id, full_name, email, phone, identity_photo_url)'
         )
         .order('created_at', { ascending: false })
 
@@ -552,10 +552,10 @@ const AdminClaimsPage = () => {
                           </span>
                         </div>
 
-                        {claim.identity_photo_url ? (
+                        {claimant?.identity_photo_url ? (
                           <div className="group relative mt-1 overflow-hidden rounded-xl border border-gray-200 bg-white">
                             <img
-                              src={claim.identity_photo_url}
+                              src={claimant.identity_photo_url}
                               alt="Foto KPM / KTP"
                               loading="lazy"
                               decoding="async"
@@ -573,7 +573,7 @@ const AdminClaimsPage = () => {
                           </div>
                         ) : (
                           <p className="text-xs text-gray-400 italic py-2">
-                            Pengklaim belum melampirkan foto KPM/KTP.
+                            Pengklaim belum mengunggah foto KPM/KTP di profilnya.
                           </p>
                         )}
                       </div>
@@ -897,9 +897,9 @@ const AdminClaimsPage = () => {
             <div className="grid gap-0 md:grid-cols-12 max-h-[80vh] overflow-y-auto">
               {/* Left Side: Photo viewer (7 cols) */}
               <div className="md:col-span-7 bg-gray-950 flex flex-col items-center justify-center p-4 min-h-[320px]">
-                {inspectClaim.identity_photo_url ? (
+                {inspectClaim.profiles?.identity_photo_url ? (
                   <img
-                    src={inspectClaim.identity_photo_url}
+                    src={inspectClaim.profiles.identity_photo_url}
                     alt="Foto KPM / KTP"
                     loading="lazy"
                     decoding="async"

@@ -18,9 +18,6 @@ import {
   User,
   Clock,
   Pencil,
-  UploadCloud,
-  X,
-  FileBadge,
   ShieldCheck,
   Share2,
   Check,
@@ -72,9 +69,6 @@ const ItemDetailPage = () => {
   const [claimSubmitted, setClaimSubmitted] = useState(false)
   const [claimError, setClaimError] = useState(null)
   const [alreadyClaimed, setAlreadyClaimed] = useState(false)
-  const [identityFile, setIdentityFile] = useState(null)
-  const [identityPreview, setIdentityPreview] = useState(null)
-  const [identityError, setIdentityError] = useState(null)
   const [copied, setCopied] = useState(false)
 
   const handleCopyLink = async () => {
@@ -83,50 +77,7 @@ const ItemDetailPage = () => {
       setCopied(true)
       setTimeout(() => setCopied(false), 2000)
     } catch {
-      // fallback jika clipboard API tidak diizinkan
     }
-  }
-
-  const handleIdentityChange = (e) => {
-    const file = e.target.files?.[0]
-    if (!file) return
-
-    if (file.size > 5 * 1024 * 1024) {
-      setIdentityError('Ukuran foto KPM/KTP maksimal 5MB.')
-      return
-    }
-
-    if (!['image/jpeg', 'image/png', 'image/webp', 'image/jpg'].includes(file.type)) {
-      setIdentityError('Format file harus berupa gambar (JPG, PNG, atau WEBP).')
-      return
-    }
-
-    setIdentityFile(file)
-    setIdentityPreview(URL.createObjectURL(file))
-    setIdentityError(null)
-  }
-
-  const removeIdentityPhoto = () => {
-    setIdentityFile(null)
-    if (identityPreview) URL.revokeObjectURL(identityPreview)
-    setIdentityPreview(null)
-  }
-
-  const uploadIdentityPhoto = async (file) => {
-    const ext = file.name.split('.').pop()
-    const fileName = `identities/${user.id}/${Date.now()}.${ext}`
-
-    const { error: uploadError } = await supabase.storage
-      .from('item-photos')
-      .upload(fileName, file)
-
-    if (uploadError) throw uploadError
-
-    const { data: urlData } = supabase.storage
-      .from('item-photos')
-      .getPublicUrl(fileName)
-
-    return urlData.publicUrl
   }
 
   const {
@@ -189,29 +140,19 @@ const ItemDetailPage = () => {
 
   const onSubmitClaim = async ({ message }) => {
     setClaimError(null)
-    setIdentityError(null)
-
-    if (!identityFile) {
-      setIdentityError('Foto KPM atau KTP wajib diunggah untuk verifikasi identitas.')
-      return
-    }
 
     try {
-      const identityPhotoUrl = await uploadIdentityPhoto(identityFile)
-
       const { error: insertError } = await supabase
         .from('claims')
         .insert({
           item_id: Number(id),
           claimant_id: user.id,
           message,
-          identity_photo_url: identityPhotoUrl,
         })
         .select()
         .single()
 
       if (insertError) {
-        // duplicate claim check from RLS
         if (insertError.message?.includes('row-level security')) {
           throw new Error('Kamu tidak bisa mengajukan klaim untuk barang ini.')
         }
@@ -220,7 +161,6 @@ const ItemDetailPage = () => {
 
       setClaimSubmitted(true)
       setAlreadyClaimed(true)
-      removeIdentityPhoto()
       reset()
     } catch (err) {
       setClaimError(err.message || 'Gagal mengirim klaim.')
@@ -555,64 +495,13 @@ const ItemDetailPage = () => {
                   )}
                 </div>
 
-                {/* Foto KPM / KTP */}
-                <div className="flex flex-col gap-1.5">
-                  <div className="flex items-center justify-between">
-                    <label className="text-sm font-medium text-gray-700 flex items-center gap-1.5">
-                      <FileBadge className="h-4 w-4 text-blue-600" />
-                      Foto KPM / KTP <span className="text-red-500">*</span>
-                    </label>
-                    <span className="text-[11px] font-medium text-blue-700 bg-blue-50 px-2 py-0.5 rounded-md flex items-center gap-1">
-                      <ShieldCheck className="h-3 w-3" />
-                      Privasi Terjaga
-                    </span>
-                  </div>
-                  <p className="text-xs text-gray-600">
-                    Wajib unggah identitas resmi (KPM UNSRI atau KTP) untuk meminimalisir penipuan. Hanya admin yang dapat melihat foto ini.
-                  </p>
-
-                  {identityPreview ? (
-                    <div className="relative mt-1 overflow-hidden rounded-xl border border-gray-200 bg-gray-50 p-2">
-                      <img
-                        src={identityPreview}
-                        alt="Preview KPM/KTP"
-                        className="h-36 w-full rounded-lg object-contain bg-white"
-                      />
-                      <button
-                        type="button"
-                        onClick={removeIdentityPhoto}
-                        className="absolute top-2 right-2 min-h-[44px] min-w-[44px] flex items-center justify-center rounded-full bg-red-600 text-white shadow-md hover:bg-red-700 active:scale-95 transition-all focus:ring-2 focus:ring-red-400 focus:outline-none"
-                        aria-label="Hapus foto identitas"
-                      >
-                        <X className="h-4 w-4" />
-                      </button>
-                    </div>
-                  ) : (
-                    <label className="mt-1 flex flex-col items-center justify-center rounded-xl border-2 border-dashed border-gray-300 bg-gray-50/60 p-4 text-center cursor-pointer hover:border-blue-500 hover:bg-blue-50/20 transition-all">
-                      <UploadCloud className="h-6 w-6 text-gray-400 mb-1" />
-                      <span className="text-xs font-semibold text-gray-700">Pilih Foto KPM atau KTP</span>
-                      <span className="text-xs text-gray-500 mt-0.5">JPG, PNG, atau WEBP (Maks. 5MB)</span>
-                      <input
-                        type="file"
-                        accept="image/jpeg,image/png,image/webp,image/jpg"
-                        onChange={handleIdentityChange}
-                        className="hidden"
-                      />
-                    </label>
-                  )}
-
-                  {identityError && (
-                    <p className="text-xs text-red-600">{identityError}</p>
-                  )}
-                </div>
-
                 <Button
                   type="submit"
                   disabled={isSubmitting}
                   className="w-full"
                 >
                   <Send className="h-4 w-4" />
-                  {isSubmitting ? 'Mengirim & Mengunggah Identitas...' : 'Kirim Klaim'}
+                  {isSubmitting ? 'Mengirim Klaim...' : 'Kirim Klaim'}
                 </Button>
               </form>
             </div>

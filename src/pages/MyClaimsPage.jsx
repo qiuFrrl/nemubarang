@@ -12,7 +12,6 @@ import {
   Eye,
   PackageSearch,
   AlertTriangle,
-  FileBadge,
 } from 'lucide-react'
 import Button from '../components/ui/Button'
 import { ClaimsListSkeleton } from '../components/ui/Skeleton'
@@ -306,22 +305,6 @@ const MyClaimsPage = () => {
                       <p className="text-xs font-medium text-gray-500 mb-1">Jawaban Verifikasi:</p>
                       <p className="text-sm text-gray-700 line-clamp-2">{claim.message}</p>
                     </div>
-
-                    {/* Identitas KPM/KTP Terlampir */}
-                    {claim.identity_photo_url && (
-                      <div className="mt-2 flex items-center gap-2 text-xs text-gray-600 bg-blue-50/50 px-3 py-2 rounded-xl border border-blue-100">
-                        <FileBadge className="h-4 w-4 text-blue-600 shrink-0" />
-                        <span>Foto Identitas (KPM / KTP) terlampir</span>
-                        <a
-                          href={claim.identity_photo_url}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="ml-auto text-blue-600 hover:text-blue-700 font-semibold underline"
-                        >
-                          Lihat Foto
-                        </a>
-                      </div>
-                    )}
 
                     {/* Admin note */}
                     {claim.admin_note && (

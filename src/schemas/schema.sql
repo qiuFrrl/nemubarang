@@ -6,6 +6,8 @@ create table public.profiles (
   email text,
   full_name text not null default '',
   phone varchar,
+  -- Fitur verifikasi identitas satu kali saat registrasi: menyimpan URL foto KPM/KTP user agar tidak perlu upload berulang saat klaim barang (hanya dapat dilihat user bersangkutan & admin)
+  identity_photo_url text,
   role text not null default 'user' check (role in ('user','admin')),
   created_at timestamptz not null default now()
 );
@@ -32,7 +34,6 @@ create table public.claims (
   item_id bigint not null references public.items(id) on delete cascade,
   claimant_id uuid not null default auth.uid() references public.profiles(id) on delete cascade,
   message text not null,
-  identity_photo_url text,
   status text not null default 'pending' check (status in ('pending','approved','rejected')),
   admin_note text,
   created_at timestamptz not null default now()
@@ -48,16 +49,17 @@ returns boolean language sql security definer stable set search_path = '' as $$
   );
 $$;
 
--- Buat profil otomatis saat user mendaftar
+-- Buat profil otomatis saat user mendaftar (termasuk menyimpan URL foto KPM/KTP dari metadata registrasi)
 create or replace function public.handle_new_user()
 returns trigger language plpgsql security definer set search_path = '' as $$
 begin
-  insert into public.profiles (id, email, full_name, phone)
+  insert into public.profiles (id, email, full_name, phone, identity_photo_url)
   values (
     new.id,
     new.email,
     coalesce(new.raw_user_meta_data->>'full_name', ''),
-    new.raw_user_meta_data->>'phone'
+    new.raw_user_meta_data->>'phone',
+    new.raw_user_meta_data->>'identity_photo_url'
   );
   return new;
 end;
@@ -136,7 +138,7 @@ create policy "claims_update_admin" on public.claims for update to authenticated
 create policy "claims_delete" on public.claims for delete to authenticated
   using ((claimant_id = auth.uid() and status = 'pending') or public.is_admin());
 
--- 4. STORAGE (foto barang)
+-- 4. STORAGE (foto barang & foto KPM/KTP registrasi)
 
 insert into storage.buckets (id, name, public)
 values ('item-photos', 'item-photos', true)
@@ -144,6 +146,10 @@ on conflict do nothing;
 
 create policy "photos_upload" on storage.objects for insert to authenticated
   with check (bucket_id = 'item-photos');
+
+-- Izinkan upload foto KPM/KTP ke folder identities/ oleh calon pengguna saat proses registrasi akun (sebelum login/verifikasi email)
+create policy "identity_photos_upload_register" on storage.objects for insert to anon
+  with check (bucket_id = 'item-photos' and (storage.foldername(name))[1] = 'identities');
 
 -- 5. TABEL FEEDBACK / MASUKAN
 

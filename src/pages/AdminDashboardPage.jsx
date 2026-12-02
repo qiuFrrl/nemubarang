@@ -55,7 +55,7 @@ const AdminDashboardPage = () => {
         supabase.from('claims').select('id, items(id, status)').eq('status', 'approved'),
         supabase
           .from('claims')
-          .select('id, created_at, message, identity_photo_url, items(id, title, kategori, type, image_url, status), profiles:claimant_id(full_name, email, phone)')
+          .select('id, created_at, message, items(id, title, kategori, type, image_url, status), profiles:claimant_id(full_name, email, phone, identity_photo_url)')
           .eq('status', 'pending')
           .order('created_at', { ascending: false })
           .limit(5),
@@ -354,7 +354,7 @@ const AdminDashboardPage = () => {
                           <span className="rounded-md bg-amber-50 border border-amber-200 px-2 py-0.5 text-[10px] font-semibold text-amber-700">
                             Menunggu Verifikasi
                           </span>
-                          {claim.identity_photo_url && (
+                          {claim.profiles?.identity_photo_url && (
                             <span className="inline-flex items-center gap-1 rounded-md bg-blue-50 border border-blue-200 px-2 py-0.5 text-[10px] font-semibold text-blue-700">
                               <FileBadge className="h-3 w-3" aria-hidden="true" />
                               KPM Terlampir

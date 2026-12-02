@@ -9,6 +9,8 @@ import {
   User,
   RefreshCw,
   Search,
+  FileBadge,
+  X,
 } from 'lucide-react'
 import Button from '../components/ui/Button'
 import { TableSkeleton } from '../components/ui/Skeleton'
@@ -30,6 +32,7 @@ const AdminUsersPage = () => {
   const [searchQuery, setSearchQuery] = useState('')
   const [updatingId, setUpdatingId] = useState(null)
   const [confirmModal, setConfirmModal] = useState(null) // { profile, newRole }
+  const [identityModal, setIdentityModal] = useState(null)
 
   const fetchUsers = async () => {
     setLoading(true)
@@ -193,8 +196,20 @@ const AdminUsersPage = () => {
                       {/* Phone */}
                       <p className="text-sm text-gray-600">{profile.phone || '-'}</p>
 
-                      {/* Created */}
-                      <p className="text-sm text-gray-500">{formatDate(profile.created_at)}</p>
+                      {/* Created & Identity */}
+                      <div className="flex flex-wrap items-center gap-2">
+                        <p className="text-sm text-gray-500">{formatDate(profile.created_at)}</p>
+                        {profile.identity_photo_url && (
+                          <button
+                            type="button"
+                            onClick={() => setIdentityModal(profile)}
+                            className="inline-flex items-center gap-1 rounded-lg bg-blue-50 border border-blue-200 px-2 py-1 text-xs font-semibold text-blue-700 hover:bg-blue-100 transition-colors cursor-pointer"
+                          >
+                            <FileBadge className="h-3.5 w-3.5" aria-hidden="true" />
+                            KPM/KTP
+                          </button>
+                        )}
+                      </div>
 
                       {/* Role toggle */}
                       <div className="sm:text-right">
@@ -268,6 +283,46 @@ const AdminUsersPage = () => {
                   ? 'Ya, Jadikan Admin'
                   : 'Ya, Cabut Admin'}
               </Button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {identityModal && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-fade-in"
+          onClick={() => setIdentityModal(null)}
+        >
+          <div
+            className="w-full max-w-lg rounded-2xl bg-white p-5 shadow-2xl border border-gray-100 animate-scale-up"
+            role="dialog"
+            aria-modal="true"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between border-b border-gray-100 pb-3 mb-4">
+              <div>
+                <h3 className="text-base font-bold text-gray-900">
+                  Foto Identitas (KPM / KTP)
+                </h3>
+                <p className="text-xs text-gray-500">
+                  {identityModal.full_name || identityModal.email || 'Pengguna'}
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setIdentityModal(null)}
+                className="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-xl text-gray-500 hover:bg-gray-100 transition-colors"
+                aria-label="Tutup modal foto identitas"
+              >
+                <X className="h-5 w-5" />
+              </button>
+            </div>
+            <div className="overflow-hidden rounded-xl border border-gray-200 bg-gray-950 flex items-center justify-center p-2">
+              <img
+                src={identityModal.identity_photo_url}
+                alt={`Foto KPM/KTP ${identityModal.full_name || ''}`}
+                className="max-h-[65vh] w-auto object-contain rounded-lg"
+              />
             </div>
           </div>
         </div>

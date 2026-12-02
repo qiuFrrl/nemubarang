@@ -33,7 +33,7 @@ export const AuthProvider = ({ children }) => {
     return () => listener.subscription.unsubscribe()
   }, [])
 
-  const signUp = ({ email, password, fullName, phone }) =>
+  const signUp = ({ email, password, fullName, phone, identityPhotoUrl }) =>
     supabase.auth.signUp({
       email,
       password,
@@ -41,6 +41,7 @@ export const AuthProvider = ({ children }) => {
         data: {
           full_name: fullName,
           phone,
+          identity_photo_url: identityPhotoUrl,
         },
       },
     })
