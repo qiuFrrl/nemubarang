@@ -19,6 +19,7 @@ import CreateItemPage from './pages/CreateItemPage'
 import EditItemPage from './pages/EditItemPage'
 import MyClaimsPage from './pages/MyClaimsPage'
 import ProfilePage from './pages/ProfilePage'
+import PanduanPage from './pages/PanduanPage'
 import NotFoundPage from './pages/NotFoundPage'
 
 const App = () => {
@@ -28,6 +29,7 @@ const App = () => {
         <Route path="/" element={<HomePage />} />
         <Route path="/items" element={<ItemsPage />} />
         <Route path="/items/:id" element={<ItemDetailPage />} />
+        <Route path="/panduan" element={<PanduanPage />} />
 
         <Route element={<PublicOnlyRoute />}>
           <Route path="/login" element={<LoginPage />} />

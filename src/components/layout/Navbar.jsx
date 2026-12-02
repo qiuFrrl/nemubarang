@@ -13,6 +13,7 @@ import {
   X,
   UserCircle,
   Shield,
+  BookOpen,
 } from 'lucide-react'
 import Button from '../ui/Button'
 import NavWeatherBadge from '../common/NavWeatherBadge'
@@ -150,6 +151,11 @@ const Navbar = () => {
       <NavLink to="/items" onClick={onClick} className={navLinkClass}>
         <Package className="h-4 w-4" />
         Barang
+      </NavLink>
+
+      <NavLink to="/panduan" onClick={onClick} className={navLinkClass}>
+        <BookOpen className="h-4 w-4" />
+        Panduan
       </NavLink>
 
       {user ? (
@@ -330,6 +336,11 @@ const Navbar = () => {
               <NavLink to="/items" className={navLinkClass} onClick={closeMenus}>
                 <Package className="h-4 w-4" />
                 Barang
+              </NavLink>
+
+              <NavLink to="/panduan" className={navLinkClass} onClick={closeMenus}>
+                <BookOpen className="h-4 w-4" />
+                Panduan
               </NavLink>
 
               {user ? (
