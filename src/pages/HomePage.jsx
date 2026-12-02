@@ -15,6 +15,7 @@ import {
 import { supabase } from '../lib/supabaseClient';
 import { useAuth } from '../context/AuthContext';
 import Button from '../components/ui/Button';
+import heroBg from '../assets/images/unsri_landmark_idl.jpg';
 
 const HomePage = () => {
   const { user } = useAuth();
@@ -31,6 +32,16 @@ const HomePage = () => {
     <div className="animate-fade-in">
      
       <section className="relative overflow-hidden bg-blue-700 text-white">
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 bg-no-repeat"
+          style={{
+            backgroundImage: `url(${heroBg})`,
+            backgroundPosition: 'center',
+            backgroundSize: 'cover',
+          }}
+        />
+        <div aria-hidden="true" className="absolute inset-0 bg-blue-900/65" />
         <div className="relative mx-auto max-w-7xl px-4 py-20 sm:px-6 sm:py-28 lg:px-8">
           <div className="mx-auto max-w-3xl text-center">
             <h1 className="text-4xl font-extrabold tracking-tight sm:text-5xl lg:text-6xl animate-fade-in-up">
