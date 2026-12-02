@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import {
   BookOpen,
   PlayCircle,
@@ -8,6 +8,9 @@ import {
   ShieldCheck,
   Clock,
   MapPin,
+  StickyNote,
+  Pencil,
+  Trash2,
 } from 'lucide-react'
 import guideVideo from '../assets/videos/WhatsApp Video 2026-12-02 at 23.35.03.mp4'
 import guideAudio from '../assets/audio/3_03 PM (mp3cut.net).mp3'
@@ -42,6 +45,63 @@ const PanduanPage = () => {
       audioRef.current.volume = 0.4
       audioRef.current.play().catch(() => {})
     }
+  }
+
+  useEffect(() => {
+    const savedNote = localStorage.getItem('nemubarang_personal_note')
+    const noteTextEl = document.getElementById('dom-note-text')
+    const noteBoxEl = document.getElementById('dom-note-box')
+    if (savedNote && noteTextEl && noteBoxEl) {
+      noteTextEl.textContent = savedNote
+      noteBoxEl.style.borderColor = '#93c5fd'
+      noteBoxEl.style.backgroundColor = '#eff6ff'
+    }
+  }, [])
+
+  const handleWriteNote = () => {
+    const currentText = localStorage.getItem('nemubarang_personal_note') || ''
+    const input = window.prompt(
+      'Masukkan catatan pengingat pribadi (misal: Ambil KPM di Posko Gerbang Utama jam 13.00):',
+      currentText
+    )
+    if (input === null) return
+
+    const trimmed = input.trim()
+    if (!trimmed) {
+      window.alert('Catatan tidak boleh kosong!')
+      return
+    }
+
+    localStorage.setItem('nemubarang_personal_note', trimmed)
+    const noteTextEl = document.getElementById('dom-note-text')
+    const noteBoxEl = document.getElementById('dom-note-box')
+    if (noteTextEl && noteBoxEl) {
+      noteTextEl.textContent = trimmed
+      noteBoxEl.style.borderColor = '#93c5fd'
+      noteBoxEl.style.backgroundColor = '#eff6ff'
+    }
+    window.alert('Catatan pengingat berhasil disimpan!')
+  }
+
+  const handleDeleteNote = () => {
+    const saved = localStorage.getItem('nemubarang_personal_note')
+    if (!saved) {
+      window.alert('Belum ada catatan pengingat yang tersimpan.')
+      return
+    }
+
+    const confirmed = window.confirm('Yakin ingin menghapus catatan pengingat ini?')
+    if (!confirmed) return
+
+    localStorage.removeItem('nemubarang_personal_note')
+    const noteTextEl = document.getElementById('dom-note-text')
+    const noteBoxEl = document.getElementById('dom-note-box')
+    if (noteTextEl && noteBoxEl) {
+      noteTextEl.textContent = 'Belum ada catatan. Klik "Tulis Catatan" untuk menyimpan pengingat pribadi di browser.'
+      noteBoxEl.style.borderColor = '#e5e7eb'
+      noteBoxEl.style.backgroundColor = '#f9fafb'
+    }
+    window.alert('Catatan pengingat berhasil dihapus.')
   }
 
   return (
@@ -216,6 +276,48 @@ const PanduanPage = () => {
             loading="lazy"
             referrerPolicy="no-referrer-when-downgrade"
           />
+        </div>
+      </section>
+
+      <section className="rounded-2xl border border-gray-200 bg-white p-6 shadow-xs space-y-4">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="flex items-center gap-2">
+            <StickyNote className="h-5 w-5 text-amber-500" aria-hidden="true" />
+            <div>
+              <h2 className="text-lg font-bold text-gray-900">Catatan Pengingat Pribadi</h2>
+              <p className="text-xs text-gray-500">
+                Simpan pengingat jadwal pengambilan barang atau ciri barang yang sedang dicari.
+              </p>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={handleWriteNote}
+              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl bg-blue-600 px-4 py-2 text-xs font-semibold text-white shadow-xs hover:bg-blue-700 active:scale-95 transition-all cursor-pointer"
+            >
+              <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
+              Tulis Catatan
+            </button>
+            <button
+              type="button"
+              onClick={handleDeleteNote}
+              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-red-200 bg-red-50 px-3.5 py-2 text-xs font-semibold text-red-700 hover:bg-red-100 active:scale-95 transition-all cursor-pointer"
+            >
+              <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+              Hapus
+            </button>
+          </div>
+        </div>
+
+        <div
+          id="dom-note-box"
+          className="rounded-xl border border-gray-200 bg-gray-50 p-4 transition-colors"
+        >
+          <p id="dom-note-text" className="text-sm text-gray-700 leading-relaxed">
+            Belum ada catatan. Klik &quot;Tulis Catatan&quot; untuk menyimpan pengingat pribadi di browser.
+          </p>
         </div>
       </section>
     </div>
