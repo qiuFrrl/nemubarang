@@ -11,6 +11,7 @@ import {
 } from 'lucide-react'
 import guideVideo from '../assets/videos/WhatsApp Video 2026-12-02 at 23.35.03.mp4'
 import guideAudio from '../assets/audio/3_03 PM (mp3cut.net).mp3'
+import campusPhoto from '../assets/images/unsri_landmark_idl.jpg'
 import Button from '../components/ui/Button'
 
 const PanduanPage = () => {
@@ -188,6 +189,18 @@ const PanduanPage = () => {
             </tbody>
           </table>
         </div>
+
+        <div id="posko-info-box" className="text-sm text-gray-700">
+          <img
+            src={campusPhoto}
+            alt="Kampus UNSRI Indralaya"
+            className="posko-float-img"
+          />
+          <p className="leading-relaxed">
+            Seluruh barang temuan yang dilaporkan melalui NemuBarang direkomendasikan untuk dititipkan ke Posko Satpam resmi kampus agar keamanan barang terjaga hingga pemilik sah melakukan verifikasi dan pengambilan fisik di lokasi.
+          </p>
+          <div className="posko-clearfix" />
+        </div>
       </section>
 
       <section className="rounded-2xl border border-gray-200 bg-white p-6 shadow-xs space-y-4">
@@ -197,9 +210,9 @@ const PanduanPage = () => {
         </div>
         <div className="overflow-hidden rounded-xl border border-gray-200">
           <iframe
+            id="panduan-map-frame"
             title="Peta Lokasi Universitas Sriwijaya Indralaya"
             src="https://www.google.com/maps?q=Universitas+Sriwijaya+Indralaya&output=embed"
-            className="w-full h-72 border-0"
             loading="lazy"
             referrerPolicy="no-referrer-when-downgrade"
           />
