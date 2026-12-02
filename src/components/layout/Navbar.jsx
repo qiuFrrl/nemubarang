@@ -30,6 +30,7 @@ const Navbar = () => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
   const [isScrolled, setIsScrolled] = useState(false)
   const [isMenuExpanded, setIsMenuExpanded] = useState(false)
+  const [isDesktopHidden, setIsDesktopHidden] = useState(false)
 
   // ── Scroll detection ───────────────────────────────────────
   useEffect(() => {
@@ -39,7 +40,10 @@ const Navbar = () => {
         requestAnimationFrame(() => {
           const scrolled = window.scrollY > SCROLL_THRESHOLD
           setIsScrolled(scrolled)
-          if (!scrolled) setIsMenuExpanded(false)
+          if (!scrolled) {
+            setIsMenuExpanded(false)
+            setIsDesktopHidden(false)
+          }
           ticking = false
         })
         ticking = true
@@ -99,9 +103,25 @@ const Navbar = () => {
     [location.pathname, closeMenus]
   )
 
+  const handleHamburgerClick = () => {
+    if (window.innerWidth >= 768) {
+      if (isScrolled) {
+        setIsMenuExpanded((p) => !p)
+      } else {
+        setIsDesktopHidden((p) => !p)
+      }
+    } else {
+      setMobileMenuOpen((p) => !p)
+    }
+  }
+
   const handleLogoClick = () => {
     if (isScrolled) {
-      setIsMenuExpanded((p) => !p)
+      if (window.innerWidth >= 768) {
+        setIsMenuExpanded((p) => !p)
+      } else {
+        setMobileMenuOpen((p) => !p)
+      }
     } else {
       if (location.pathname === '/') {
         window.scrollTo({ top: 0, behavior: 'smooth' })
@@ -190,7 +210,7 @@ const Navbar = () => {
   const easeTransition = { duration: 0.35, ease: [0.4, 0, 0.2, 1] }
 
   // Whether the desktop links should be visible
-  const showDesktopLinks = !isScrolled || isMenuExpanded
+  const showDesktopLinks = isScrolled ? isMenuExpanded : !isDesktopHidden
 
   return (
     <header ref={navRef} className="sticky top-0 z-50 w-full">
@@ -268,51 +288,34 @@ const Navbar = () => {
             </AnimatePresence>
           </div>
 
-          {/* ── Mobile hamburger ──────────────────────────── */}
-          <div className="flex md:hidden flex-1 justify-end">
-            <AnimatePresence mode="wait">
-              {!isScrolled ? (
-                <motion.button
-                  key="hamburger"
-                  className="rounded-xl p-2 text-gray-600 hover:bg-gray-100 transition-colors"
-                  onClick={() => setMobileMenuOpen((p) => !p)}
-                  aria-label="Toggle menu"
-                  initial={{ opacity: 0, scale: 0.8 }}
-                  animate={{ opacity: 1, scale: 1 }}
-                  exit={{ opacity: 0, scale: 0.8 }}
-                  transition={easeTransition}
-                >
-                  {mobileMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
-                </motion.button>
-              ) : (
-                // On mobile when scrolled, the logo click also toggles
-                <AnimatePresence>
-                  {isMenuExpanded && (
-                    <motion.button
-                      key="close-expanded"
-                      className="rounded-xl p-2 text-gray-600 hover:bg-gray-100"
-                      onClick={() => setIsMenuExpanded(false)}
-                      initial={{ opacity: 0, rotate: -90 }}
-                      animate={{ opacity: 1, rotate: 0 }}
-                      exit={{ opacity: 0, rotate: 90 }}
-                      transition={easeTransition}
-                    >
-                      <X className="h-5 w-5" />
-                    </motion.button>
-                  )}
-                </AnimatePresence>
-              )}
-            </AnimatePresence>
+          {/* ── Hamburger button (all devices) ────────────── */}
+          <div className="flex flex-1 md:flex-none justify-end md:ml-2">
+            <motion.button
+              type="button"
+              className="flex min-h-[44px] min-w-[44px] items-center justify-center rounded-xl p-2 text-gray-600 hover:bg-gray-100 transition-colors"
+              onClick={handleHamburgerClick}
+              aria-label="Toggle menu"
+              aria-expanded={mobileMenuOpen || (isScrolled && isMenuExpanded)}
+              whileTap={{ scale: 0.92 }}
+              transition={easeTransition}
+            >
+              <span className="md:hidden">
+                {mobileMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+              </span>
+              <span className="hidden md:inline-flex">
+                {isScrolled && isMenuExpanded ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+              </span>
+            </motion.button>
           </div>
         </div>
       </motion.div>
 
-      {/* ── Mobile dropdown menu (top of page) ──────────── */}
+      {/* ── Mobile dropdown menu ────────────────────────── */}
       <AnimatePresence>
-        {!isScrolled && mobileMenuOpen && (
+        {mobileMenuOpen && (
           <motion.div
             key="mobile-menu"
-            className="border-t border-gray-100 bg-white/95 backdrop-blur-xl px-4 pb-4 pt-2 md:hidden"
+            className="border-t border-gray-100 bg-white/95 backdrop-blur-xl px-4 pb-4 pt-2 md:hidden overflow-hidden"
             initial={{ opacity: 0, height: 0 }}
             animate={{ opacity: 1, height: 'auto' }}
             exit={{ opacity: 0, height: 0 }}
@@ -362,71 +365,6 @@ const Navbar = () => {
                     </div>
                   </div>
                   <Button variant="outline" className="w-full mt-1" onClick={handleSignOut}>
-                    <LogOut className="h-4 w-4" />
-                    Keluar
-                  </Button>
-                </>
-              ) : (
-                <>
-                  <div className="my-2 border-t border-gray-100" />
-                  <Button to="/login" onClick={closeMenus} variant="primary" className="w-full">
-                    <LogIn className="h-4 w-4" aria-hidden="true" />
-                    Masuk
-                  </Button>
-                  <Button to="/register" onClick={closeMenus} variant="orange" className="w-full mt-1">
-                    <UserPlus className="h-4 w-4" aria-hidden="true" />
-                    Daftar
-                  </Button>
-                </>
-              )}
-            </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
-
-      {/* ── Mobile expanded menu (when scrolled & logo clicked) ── */}
-      <AnimatePresence>
-        {isScrolled && isMenuExpanded && (
-          <motion.div
-            key="mobile-scroll-menu"
-            className="md:hidden border-t border-gray-100 bg-white/95 backdrop-blur-xl px-4 pb-4 pt-2"
-            initial={{ opacity: 0, height: 0 }}
-            animate={{ opacity: 1, height: 'auto' }}
-            exit={{ opacity: 0, height: 0 }}
-            transition={easeTransition}
-          >
-            <div className="flex flex-col gap-1">
-              <NavLink to="/" className={navLinkClass} onClick={handleHomeClick}>
-                <Home className="h-4 w-4" />
-                Home
-              </NavLink>
-              <NavLink to="/items" className={navLinkClass} onClick={closeMenus}>
-                <Package className="h-4 w-4" />
-                Barang
-              </NavLink>
-
-              {user ? (
-                <>
-                  <NavLink to="/dashboard" className={navLinkClass} onClick={closeMenus}>
-                    <LayoutDashboard className="h-4 w-4" />
-                    Dashboard
-                  </NavLink>
-                  <NavLink to="/my-claims" className={navLinkClass} onClick={closeMenus}>
-                    <ClipboardList className="h-4 w-4" />
-                    Klaim Saya
-                  </NavLink>
-                  {userRole === 'admin' && (
-                    <NavLink to="/admin" className={navLinkClass} onClick={closeMenus}>
-                      <Shield className="h-4 w-4" />
-                      Admin
-                    </NavLink>
-                  )}
-                  <NavLink to="/profile" className={navLinkClass} onClick={closeMenus}>
-                    <UserCircle className="h-4 w-4" />
-                    Profil
-                  </NavLink>
-                  <div className="my-2 border-t border-gray-100" />
-                  <Button variant="outline" className="w-full" onClick={handleSignOut}>
                     <LogOut className="h-4 w-4" />
                     Keluar
                   </Button>
