@@ -7,12 +7,12 @@ export const loginSchema = z.object({
 
 export const registerSchema = z
   .object({
-    fullName: z.string().min(3, 'Nama minimal 3 karakter'),
-    email: z.string().email('Email tidak valid'),
+    fullName: z.string().trim().min(3, 'Nama minimal 3 karakter'),
+    email: z.string().trim().email('Email tidak valid'),
     phone: z
       .string()
-      .min(10, 'Nomor telepon minimal 10 digit')
-      .regex(/^[0-9+\-\s]+$/, 'Format nomor telepon tidak valid'),
+      .trim()
+      .regex(/^08[0-9]{8,13}$/, 'Nomor telepon harus diawali 08 dan berisi 10–15 digit angka'),
     password: z.string().min(6, 'Password minimal 6 karakter'),
     confirmPassword: z.string().min(1, 'Konfirmasi password wajib diisi'),
   })

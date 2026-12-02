@@ -4,6 +4,8 @@ import { Camera, ImagePlus, SwitchCamera, Trash2, UploadCloud, X } from 'lucide-
 const ALLOWED_MIME_TYPES = ['image/jpeg', 'image/jpg', 'image/png', 'image/webp']
 const ALLOWED_EXTENSIONS = ['jpg', 'jpeg', 'png', 'webp']
 const MAX_FILE_SIZE = 5 * 1024 * 1024
+const SKIP_COMPRESS_SIZE = 1.5 * 1024 * 1024
+const MAX_HD_DIMENSION = 1920
 
 const PhotoUploadField = ({
   previewUrl,
@@ -95,6 +97,52 @@ const PhotoUploadField = ({
     return () => window.removeEventListener('keydown', handleKeyDown)
   }, [cameraOpen])
 
+  const compressToHD = (img, originalFile, quality) =>
+    new Promise((resolve) => {
+      let width = img.naturalWidth || img.width
+      let height = img.naturalHeight || img.height
+
+      if (width > MAX_HD_DIMENSION || height > MAX_HD_DIMENSION) {
+        if (width >= height) {
+          height = Math.round((height * MAX_HD_DIMENSION) / width)
+          width = MAX_HD_DIMENSION
+        } else {
+          width = Math.round((width * MAX_HD_DIMENSION) / height)
+          height = MAX_HD_DIMENSION
+        }
+      }
+
+      const canvas = document.createElement('canvas')
+      canvas.width = width
+      canvas.height = height
+      const ctx = canvas.getContext('2d')
+      if (!ctx) {
+        resolve(originalFile)
+        return
+      }
+
+      ctx.imageSmoothingEnabled = true
+      ctx.imageSmoothingQuality = 'high'
+      ctx.drawImage(img, 0, 0, width, height)
+
+      const baseName = originalFile.name.replace(/\.[^/.]+$/, '')
+      canvas.toBlob(
+        (blob) => {
+          if (!blob) {
+            resolve(originalFile)
+            return
+          }
+          resolve(
+            new File([blob], `${baseName}.jpg`, {
+              type: 'image/jpeg',
+            })
+          )
+        },
+        'image/jpeg',
+        quality
+      )
+    })
+
   const validateAndSelectFile = (file) => {
     if (!file) return
 
@@ -104,17 +152,31 @@ const PhotoUploadField = ({
       return
     }
 
-    if (file.size > MAX_FILE_SIZE) {
-      onError?.('Ukuran foto maksimal 5MB.')
-      return
-    }
-
     const testUrl = URL.createObjectURL(file)
     const img = new Image()
-    img.onload = () => {
+    img.onload = async () => {
       URL.revokeObjectURL(testUrl)
+      const width = img.naturalWidth || img.width
+      const height = img.naturalHeight || img.height
+
+      let finalFile = file
+      if (file.size > SKIP_COMPRESS_SIZE || width > MAX_HD_DIMENSION || height > MAX_HD_DIMENSION) {
+        finalFile = await compressToHD(img, file, 0.88)
+        if (finalFile.size > MAX_FILE_SIZE) {
+          finalFile = await compressToHD(img, file, 0.78)
+        }
+        if (finalFile.size > file.size && file.size <= MAX_FILE_SIZE) {
+          finalFile = file
+        }
+      }
+
+      if (finalFile.size > MAX_FILE_SIZE) {
+        onError?.('Ukuran foto tetap melebihi 5MB setelah kompresi HD. Gunakan foto dengan ukuran lebih kecil.')
+        return
+      }
+
       onError?.('')
-      onSelectFile(file)
+      onSelectFile(finalFile)
     }
     img.onerror = () => {
       URL.revokeObjectURL(testUrl)
