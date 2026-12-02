@@ -2,6 +2,8 @@
 
 create table public.profiles (
   id uuid primary key references auth.users(id) on delete cascade,
+  -- Menyimpan alamat email / gmail pengguna dari auth.users agar admin dapat mencari & menghubungi pengguna
+  email text,
   full_name text not null default '',
   phone varchar,
   role text not null default 'user' check (role in ('user','admin')),
@@ -50,9 +52,10 @@ $$;
 create or replace function public.handle_new_user()
 returns trigger language plpgsql security definer set search_path = '' as $$
 begin
-  insert into public.profiles (id, full_name, phone)
+  insert into public.profiles (id, email, full_name, phone)
   values (
     new.id,
+    new.email,
     coalesce(new.raw_user_meta_data->>'full_name', ''),
     new.raw_user_meta_data->>'phone'
   );
@@ -65,8 +68,8 @@ after insert on auth.users
 for each row execute function public.handle_new_user();
 
 -- Profil untuk user yang sudah terdaftar sebelum trigger ada
-insert into public.profiles (id)
-select id from auth.users
+insert into public.profiles (id, email)
+select id, email from auth.users
 on conflict do nothing;
 
 -- 3. ROW LEVEL SECURITY DAN GRANT
