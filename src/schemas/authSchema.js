@@ -1,10 +1,12 @@
 import { z } from 'zod'
 
+// aturan validasi form login
 export const loginSchema = z.object({
   email: z.string().email('Email tidak valid'),
   password: z.string().min(6, 'Password minimal 6 karakter'),
 })
 
+// aturan validasi form daftar akun (termasuk format hp 08 dan cocokin password)
 export const registerSchema = z
   .object({
     fullName: z.string().trim().min(3, 'Nama minimal 3 karakter'),
@@ -21,10 +23,12 @@ export const registerSchema = z
     path: ['confirmPassword'],
   })
 
+// aturan validasi form lupa password
 export const forgotPasswordSchema = z.object({
   email: z.string().email('Format email tidak valid'),
 })
 
+// aturan validasi form ganti password baru
 export const resetPasswordSchema = z
   .object({
     password: z.string().min(6, 'Password baru minimal 6 karakter'),

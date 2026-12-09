@@ -33,6 +33,7 @@ const AdminDashboardPage = () => {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState(null)
 
+  // ambil semua angka statistik, klaim yang perlu dicek, dan masukan terbaru untuk admin
   const fetchDashboardData = async () => {
     setLoading(true)
     setError(null)
@@ -132,9 +133,9 @@ const AdminDashboardPage = () => {
         </div>
       )}
 
-      {/* ── 4-Column Balanced KPI Cards ─────────────────────── */}
+      {/* 4 kartu metrik utama buat admin pantau kondisi website */}
       <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-        {/* KPI 1: Klaim Pending (Critical) */}
+        {/* kartu 1: jumlah klaim yang masih menunggu dicek admin */}
         <Link
           to="/admin/claims"
           className="group relative rounded-2xl border border-gray-200 bg-white p-5 shadow-sm transition-all duration-200 hover:shadow-md hover:border-amber-300"
@@ -166,7 +167,7 @@ const AdminDashboardPage = () => {
           </div>
         </Link>
 
-        {/* KPI 2: Siap Diambil di Posko */}
+        {/* kartu 2: klaim sudah disetujui tapi barang belum diserahkan di posko */}
         <Link
           to="/admin/claims"
           className="group relative rounded-2xl border border-gray-200 bg-white p-5 shadow-sm transition-all duration-200 hover:shadow-md hover:border-blue-300"
@@ -192,7 +193,7 @@ const AdminDashboardPage = () => {
           </div>
         </Link>
 
-        {/* KPI 3: Tingkat Pengembalian (Return Rate) */}
+        {/* kartu 3: persentase barang yang sudah berhasil kembali ke pemilik */}
         <Link
           to="/items"
           className="group relative rounded-2xl border border-gray-200 bg-white p-5 shadow-sm transition-all duration-200 hover:shadow-md hover:border-emerald-300"
@@ -220,7 +221,7 @@ const AdminDashboardPage = () => {
           </div>
         </Link>
 
-        {/* KPI 4: Total Laporan & Pengguna */}
+        {/* kartu 4: total pengguna terdaftar di aplikasi */}
         <Link
           to="/admin/users"
           className="group relative rounded-2xl border border-gray-200 bg-white p-5 shadow-sm transition-all duration-200 hover:shadow-md hover:border-indigo-300"
@@ -249,9 +250,9 @@ const AdminDashboardPage = () => {
         </Link>
       </div>
 
-      {/* ── Operational Tab Switch Section ──────────────────── */}
+      {/* bagian tab pindah antara antrean klaim dan masukan pengguna */}
       <div className="mt-10">
-        {/* Tab Controls */}
+        {/* tombol tab antrean klaim vs masukan pengguna */}
         <div className="flex items-center justify-between border-b border-gray-200 pb-3 flex-wrap gap-3">
           <div className="flex items-center gap-2 flex-wrap">
             <button

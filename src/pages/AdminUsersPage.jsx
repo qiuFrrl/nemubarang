@@ -34,6 +34,7 @@ const AdminUsersPage = () => {
   const [confirmModal, setConfirmModal] = useState(null) // { profile, newRole }
   const [identityModal, setIdentityModal] = useState(null)
 
+  // ambil daftar semua akun pengguna dari tabel profiles
   const fetchUsers = async () => {
     setLoading(true)
     setError(null)
@@ -58,6 +59,7 @@ const AdminUsersPage = () => {
     fetchUsers()
   }, [])
 
+  // ubah role user (user biasa <-> admin) setelah dikonfirmasi di modal
   const confirmToggleRole = async () => {
     if (!confirmModal) return
     const { profile, newRole } = confirmModal
@@ -82,6 +84,7 @@ const AdminUsersPage = () => {
     }
   }
 
+  // saring daftar pengguna berdasarkan nama, email, no hp, atau role
   const filteredUsers = users.filter((u) => {
     if (!searchQuery.trim()) return true
     const q = searchQuery.toLowerCase()
@@ -249,7 +252,7 @@ const AdminUsersPage = () => {
         </>
       )}
 
-      {/* Confirmation Modal */}
+      {/* modal konfirmasi sebelum ubah role user jadi admin atau user biasa */}
       {confirmModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs animate-fade-in">
           <div className="w-full max-w-md rounded-2xl bg-white p-6 shadow-2xl border border-gray-100 animate-scale-up">
@@ -288,6 +291,7 @@ const AdminUsersPage = () => {
         </div>
       )}
 
+      {/* modal lihat foto KPM/KTP milik pengguna */}
       {identityModal && (
         <div
           className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-fade-in"

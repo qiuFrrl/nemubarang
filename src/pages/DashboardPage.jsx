@@ -25,6 +25,7 @@ const roleLabels = {
   admin: 'Admin',
 }
 
+// komponen kartu angka statistik ringkas di dashboard user
 const DashboardCard = ({ icon: Icon, title, value, description, color = 'bg-blue-600' }) => {
   return (
     <div className="group relative overflow-hidden rounded-2xl border border-gray-100 bg-white p-6 shadow-sm transition-all duration-300 hover:shadow-xl hover:shadow-blue-500/5 hover:-translate-y-0.5">
@@ -84,6 +85,7 @@ const DashboardPage = () => {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState(null)
 
+  // ambil semua ringkasan laporan, klaim terbaru, dan notifikasi barang posko sekaligus
   const fetchDashboardData = async () => {
     setLoading(true)
     setError(null)
@@ -190,11 +192,13 @@ const DashboardPage = () => {
       localStorage.getItem(`ready-pickup-dismissed-${user.id}-${c.id}`) !== 'true'
   )
 
+  // tutup banner info klaim disetujui agar tidak muncul lagi untuk barang ini
   const dismissReadyPickup = (claimId) => {
     localStorage.setItem(`ready-pickup-dismissed-${user.id}-${claimId}`, 'true')
     setDismissedPickupIds((ids) => new Set([...ids, claimId]))
   }
 
+  // tutup banner notifikasi barang sudah di posko satpam
   const dismissPoskoUpdate = () => {
     if (!poskoUpdate) return
     localStorage.setItem(`posko-update-dismissed-${user.id}-${poskoUpdate.id}`, 'true')
@@ -203,7 +207,7 @@ const DashboardPage = () => {
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8 animate-fade-in">
-      {/* Header */}
+      {/* bagian header judul dashboard dan tombol lapor barang */}
       <div className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <div className="flex items-center gap-3">
@@ -222,7 +226,7 @@ const DashboardPage = () => {
         </Button>
       </div>
 
-      {/* Handover Action Banner for Approved Claims */}
+      {/* banner notif kalau ada klaim yang disetujui dan siap diambil di posko */}
       {readyPickupClaims.length > 0 && (
         <div className="mb-8 rounded-2xl border-2 border-emerald-500 bg-emerald-50/80 p-5 sm:p-6 shadow-sm">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
@@ -269,6 +273,7 @@ const DashboardPage = () => {
         </div>
       )}
 
+      {/* banner notif kalau barang hilang milik user sudah diterima petugas posko */}
       {poskoUpdate && (
         <div className="mb-8 rounded-2xl border-2 border-blue-500 bg-blue-50/80 p-5 sm:p-6 shadow-sm">
           <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
@@ -307,7 +312,7 @@ const DashboardPage = () => {
         </div>
       )}
 
-      {/* Stats Cards */}
+      {/* bagian 3 kartu angka statistik user */}
       <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
         <DashboardCard
           icon={Package}

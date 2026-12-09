@@ -1,5 +1,6 @@
 import { z } from 'zod'
 
+// aturan validasi form kirim masukan/feedback di halaman utama
 export const feedbackSchema = z.object({
   message: z
     .string()

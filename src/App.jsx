@@ -22,15 +22,18 @@ import ProfilePage from './pages/ProfilePage'
 import PanduanPage from './pages/PanduanPage'
 import NotFoundPage from './pages/NotFoundPage'
 
+// mengatur semua rute halaman aplikasi (publik, login, user, dan admin)
 const App = () => {
   return (
     <Routes>
       <Route element={<MainLayout />}>
+        {/* halaman yang bisa diakses siapa saja tanpa login */}
         <Route path="/" element={<HomePage />} />
         <Route path="/items" element={<ItemsPage />} />
         <Route path="/items/:id" element={<ItemDetailPage />} />
         <Route path="/panduan" element={<PanduanPage />} />
 
+        {/* halaman auth khusus user yang belum login */}
         <Route element={<PublicOnlyRoute />}>
           <Route path="/login" element={<LoginPage />} />
           <Route path="/register" element={<RegisterPage />} />
@@ -39,6 +42,7 @@ const App = () => {
 
         <Route path="/reset-password" element={<ResetPasswordPage />} />
 
+        {/* halaman yang butuh login terlebih dahulu */}
         <Route element={<ProtectedRoute />}>
           <Route path="/dashboard" element={<DashboardPage />} />
           <Route path="/items/create" element={<CreateItemPage />} />
@@ -46,6 +50,7 @@ const App = () => {
           <Route path="/my-claims" element={<MyClaimsPage />} />
           <Route path="/profile" element={<ProfilePage />} />
 
+          {/* halaman khusus role admin */}
           <Route element={<RoleRoute allowedRoles={['admin']} />}>
             <Route path="/admin" element={<AdminDashboardPage />} />
             <Route path="/admin/claims" element={<AdminClaimsPage />} />

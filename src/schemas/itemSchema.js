@@ -1,5 +1,6 @@
 import { z } from 'zod'
 
+// daftar pilihan kategori dan jenis laporan barang yang diizinkan
 export const KATEGORI_VALUES = [
   'elektronik',
   'dokumen',
@@ -15,6 +16,7 @@ export const KATEGORI_VALUES = [
 
 export const TYPE_VALUES = ['found', 'lost']
 
+// aturan validasi form lapor dan edit barang (judul, tanggal max 1 tahun, dan verifikasi)
 export const itemSchema = z
   .object({
     title: z

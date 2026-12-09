@@ -17,11 +17,13 @@ import { useAuth } from '../context/AuthContext';
 import Button from '../components/ui/Button';
 import heroBg from '../assets/images/unsri_landmark_idl.jpg';
 
+// halaman utama (beranda) aplikasi NemuBarang
 const HomePage = () => {
-  const { user } = useAuth();
-  const navigate = useNavigate();
-  const [searchQuery, setSearchQuery] = useState('');
+  const { user } = useAuth()
+  const navigate = useNavigate()
+  const [searchQuery, setSearchQuery] = useState('')
 
+  // arahkan ke halaman daftar barang sambil bawa kata kunci pencarian (?q=...)
   const handleSearch = (e) => {
     e.preventDefault();
     const q = searchQuery.trim();
@@ -30,8 +32,9 @@ const HomePage = () => {
 
   return (
     <div className="animate-fade-in">
-     
+      {/* bagian hero (banner utama paling atas di halaman beranda) */}
       <section className="relative overflow-hidden bg-blue-700 text-white">
+        {/* foto latar belakang kampus UNSRI pakai inline CSS */}
         <div
           aria-hidden="true"
           className="absolute inset-0 bg-no-repeat"
@@ -41,9 +44,11 @@ const HomePage = () => {
             backgroundSize: 'cover',
           }}
         />
+        {/* lapisan gelap transparan biru biar teks di atas foto tetap terbaca */}
         <div aria-hidden="true" className="absolute inset-0 bg-blue-900/65" />
         <div className="relative mx-auto max-w-7xl px-4 py-20 sm:px-6 sm:py-28 lg:px-8">
           <div className="mx-auto max-w-3xl text-center">
+            {/* judul dan subjudul hero */}
             <h1 className="text-4xl font-extrabold tracking-tight sm:text-5xl lg:text-6xl animate-fade-in-up">
               Temukan Barangmu
               <span className="block mt-2 text-sky-200">yang Hilang</span>
@@ -54,6 +59,7 @@ const HomePage = () => {
               pencari barang hilang dengan verifikasi aman.
             </p>
 
+            {/* form pencarian cepat di bagian hero */}
             <form onSubmit={handleSearch} className="mt-10 mx-auto max-w-xl">
               <div className="flex items-center gap-2 rounded-2xl bg-white p-1.5 shadow-lg shadow-blue-900/20 focus-within:ring-2 focus-within:ring-blue-300 transition-shadow">
                 <Search className="ml-3 h-5 w-5 text-gray-400 shrink-0" />
@@ -75,6 +81,7 @@ const HomePage = () => {
               </div>
             </form>
 
+            {/* tombol utama hero (beda tampilan kalau user sudah login vs belum) */}
             <div className="mt-8 flex flex-col items-center gap-3 sm:flex-row sm:justify-center">
               {user ? (
                 <>
@@ -117,7 +124,7 @@ const HomePage = () => {
           </div>
         </div>
 
-        
+        {/* hiasan lengkungan gelombang di bagian bawah hero */}
         <div className="absolute bottom-0 left-0 right-0">
           <svg viewBox="0 0 1440 80" fill="none" className="w-full">
             <path
@@ -142,6 +149,7 @@ const HomePage = () => {
   );
 };
 
+// komponen statistik ringkas jumlah laporan dan barang yang sudah kembali
 const CampusStats = () => {
   const [stats, setStats] = useState({ total: 0, returned: 0, active: 0 });
   const [loaded, setLoaded] = useState(false);
@@ -198,10 +206,12 @@ const StatCell = ({ value, label, color, loaded }) => (
 );
 
 
+// bagian untuk menampilkan 6 barang terbaru yang masih berstatus open
 const RecentItems = () => {
   const [items, setItems] = useState([]);
   const [loading, setLoading] = useState(true);
 
+  // ambil 6 barang terbaru dari Supabase saat halaman dibuka
   useEffect(() => {
     const fetchRecent = async () => {
       try {
@@ -301,9 +311,7 @@ const RecentItems = () => {
   );
 };
 
-/* ═══════════════════════════════════════════════════
-   HowItWorks — 3 actionable steps (no AI-slop cards)
-   ═══════════════════════════════════════════════════ */
+// daftar 3 langkah cara kerja aplikasi NemuBarang
 const steps = [
   {
     icon: FileSearch,
@@ -328,6 +336,7 @@ const steps = [
   },
 ];
 
+// bagian cara kerja 3 langkah di halaman beranda
 const HowItWorks = () => (
   <section className="py-20 bg-gray-50/80 border-t border-gray-100">
     <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
@@ -372,9 +381,7 @@ const HowItWorks = () => (
   </section>
 );
 
-/* ═══════════════════════════════════════════════════
-   FeedbackSection — user suggestions
-   ═══════════════════════════════════════════════════ */
+// bagian form masukan & saran dari pengguna
 const FeedbackSection = () => {
   const { user, profile } = useAuth();
   const [message, setMessage] = useState('');
@@ -383,6 +390,7 @@ const FeedbackSection = () => {
   const [error, setError] = useState(null);
   const textareaRef = useRef(null);
 
+  // atur tinggi kotak teks otomatis mengikuti panjang ketikan user
   const handleInput = (e) => {
     setMessage(e.target.value);
     if (textareaRef.current) {
@@ -391,6 +399,7 @@ const FeedbackSection = () => {
     }
   };
 
+  // kirim pesan masukan ke tabel feedback di Supabase
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError(null);

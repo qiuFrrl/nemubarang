@@ -58,6 +58,7 @@ const formatDate = (dateStr) => {
   })
 }
 
+// halaman detail barang sekaligus tempat user mengajukan klaim
 const ItemDetailPage = () => {
   const { id } = useParams()
   const navigate = useNavigate()
@@ -74,6 +75,7 @@ const ItemDetailPage = () => {
   const [alreadyClaimed, setAlreadyClaimed] = useState(false)
   const [copied, setCopied] = useState(false)
 
+  // salin link halaman barang ke clipboard lalu tampilkan tanda centang 2 detik
   const handleCopyLink = async () => {
     try {
       await navigator.clipboard.writeText(window.location.href)
@@ -93,6 +95,7 @@ const ItemDetailPage = () => {
     defaultValues: { message: '' },
   })
 
+  // ambil data barang, nama pelapor, dan cek apakah user sudah pernah klaim
   const fetchItem = async () => {
     setLoading(true)
     setError(null)
@@ -141,6 +144,7 @@ const ItemDetailPage = () => {
     fetchItem()
   }, [id, user])
 
+  // kirim pengajuan klaim ke tabel claims di Supabase
   const onSubmitClaim = async ({ message }) => {
     setClaimError(null)
 
@@ -170,6 +174,7 @@ const ItemDetailPage = () => {
     }
   }
 
+  // tandai barang hilang sudah diantarkan ke posko oleh penemu
   const handleDeliverToPost = async () => {
     setClaimError(null)
 
@@ -271,9 +276,9 @@ const ItemDetailPage = () => {
       </div>
 
       <div className="grid gap-8 lg:grid-cols-5">
-        {/* Left: Image + Meta */}
+        {/* kolom kiri: foto barang, deskripsi, dan info posko satpam */}
         <div className="lg:col-span-3 space-y-6">
-          {/* Image */}
+          {/* foto utama barang */}
           <div className="group overflow-hidden rounded-2xl border border-gray-100 bg-gray-100 shadow-sm">
             {item.image_url ? (
               <img
@@ -290,7 +295,7 @@ const ItemDetailPage = () => {
             )}
           </div>
 
-          {/* Description */}
+          {/* kotak deskripsi barang */}
           <div className="rounded-2xl border border-gray-100 bg-white p-6 shadow-sm">
             <h2 className="text-sm font-semibold uppercase tracking-wider text-gray-400">
               Deskripsi
@@ -300,7 +305,7 @@ const ItemDetailPage = () => {
             </p>
           </div>
 
-          {/* Campus Custody Seal for found items */}
+          {/* info segel penitipan resmi posko satpam khusus barang temuan */}
           {item.type === 'found' && (
             <div className="flex items-start gap-3.5 rounded-2xl border border-blue-200 bg-blue-50/70 p-4 shadow-xs">
               <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-blue-600 text-white shadow-xs">
@@ -316,9 +321,9 @@ const ItemDetailPage = () => {
           )}
         </div>
 
-        {/* Right: Info + Claim */}
+        {/* kolom kanan: judul, badge status, metadata, pertanyaan, dan form klaim */}
         <div className="lg:col-span-2 space-y-6">
-          {/* Title & Badges */}
+          {/* judul barang dan badge jenis/status */}
           <div>
             <div className="flex flex-wrap gap-2 mb-3">
               <span className={`rounded-full px-3 py-1 text-xs font-semibold ${typeBadge.className}`}>
@@ -331,7 +336,7 @@ const ItemDetailPage = () => {
             <h1 className="text-3xl font-bold text-gray-900">{item.title}</h1>
           </div>
 
-          {/* Meta Info Card */}
+          {/* kartu info kategori, lokasi, tanggal, dan nama pelapor */}
           <div className="rounded-2xl border border-gray-100 bg-white p-5 shadow-sm space-y-4">
             <div className="flex items-center gap-3 text-sm text-gray-600">
               <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-purple-50">
@@ -377,7 +382,7 @@ const ItemDetailPage = () => {
             </div>
           </div>
 
-          {/* Verification Question */}
+          {/* kartu pertanyaan verifikasi dari penemu barang */}
           {item.verification_question && (
             <div className="rounded-2xl border border-blue-200 bg-blue-50/80 p-5 shadow-xs">
               <div className="flex items-center gap-2 text-sm font-semibold text-blue-700 mb-2">
@@ -388,7 +393,7 @@ const ItemDetailPage = () => {
             </div>
           )}
 
-          {/* Claim Section */}
+          {/* bagian pengajuan klaim atau tombol antar ke posko tergantung tipe barang & status */}
           {!user ? (
             <div className="rounded-2xl border border-gray-100 bg-gray-50/80 p-5 text-center shadow-sm">
               <p className="text-sm text-gray-600 mb-3">

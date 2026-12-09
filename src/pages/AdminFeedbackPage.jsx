@@ -24,6 +24,7 @@ const AdminFeedbackPage = () => {
   const [searchQuery, setSearchQuery] = useState('')
   const [deleteModal, setDeleteModal] = useState(null) // feedback object to delete
 
+  // ambil semua masukan/feedback dari tabel feedback
   const fetchFeedbacks = async () => {
     setLoading(true)
     setError(null)
@@ -43,6 +44,7 @@ const AdminFeedbackPage = () => {
     }
   }
 
+  // hapus masukan dari database setelah admin klik konfirmasi di modal
   const confirmDelete = async () => {
     if (!deleteModal) return
     const id = deleteModal.id
@@ -64,6 +66,7 @@ const AdminFeedbackPage = () => {
     }
   }
 
+  // saring daftar masukan sesuai kata kunci pencarian
   const filteredFeedbacks = feedbacks.filter((fb) => {
     if (!searchQuery.trim()) return true
     const q = searchQuery.toLowerCase()
@@ -231,7 +234,7 @@ const AdminFeedbackPage = () => {
         </div>
       )}
 
-      {/* Custom Delete Confirmation Modal */}
+      {/* modal konfirmasi sebelum hapus masukan */}
       {deleteModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs animate-fade-in">
           <div className="w-full max-w-md rounded-2xl bg-white p-6 shadow-2xl border border-gray-100 animate-scale-up">

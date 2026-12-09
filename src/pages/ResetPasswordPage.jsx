@@ -10,6 +10,7 @@ import Button from '../components/ui/Button'
 import LoadingSpinner from '../components/ui/LoadingSpinner'
 import { Lock, AlertCircle, CheckCircle2, ArrowRight } from 'lucide-react'
 
+// halaman untuk buat password baru setelah klik link dari email
 const ResetPasswordPage = () => {
   const { updatePassword } = useAuth()
   const navigate = useNavigate()
@@ -24,6 +25,7 @@ const ResetPasswordPage = () => {
     formState: { errors, isSubmitting },
   } = useForm({ resolver: zodResolver(resetPasswordSchema) })
 
+  // cek apakah user masuk ke halaman ini lewat link reset password yang sah
   useEffect(() => {
     // Check if recovery token is present in hash or active session exists
     const checkSession = async () => {
@@ -50,6 +52,7 @@ const ResetPasswordPage = () => {
     checkSession()
   }, [])
 
+  // simpan password baru ke akun Supabase
   const onSubmit = async ({ password }) => {
     setServerError('')
     try {

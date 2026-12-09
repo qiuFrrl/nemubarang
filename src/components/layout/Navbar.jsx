@@ -77,6 +77,7 @@ const Navbar = () => {
   }, [])
 
   // ── Handlers ───────────────────────────────────────────────
+// proses keluar akun lalu arahkan kembali ke beranda
   const handleSignOut = async () => {
     try {
       await signOut()
@@ -104,6 +105,7 @@ const Navbar = () => {
     [location.pathname, closeMenus]
   )
 
+// atur tombol hamburger di semua ukuran layar (desktop maupun mobile)
   const handleHamburgerClick = () => {
     if (window.innerWidth >= 768) {
       if (isScrolled) {
@@ -116,6 +118,7 @@ const Navbar = () => {
     }
   }
 
+// klik logo: kalau lagi scroll toggle menu, kalau di atas scroll halus ke atas / ke Home
   const handleLogoClick = () => {
     if (isScrolled) {
       if (window.innerWidth >= 768) {

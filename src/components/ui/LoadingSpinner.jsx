@@ -1,5 +1,6 @@
 import { Loader2 } from 'lucide-react';
 
+// animasi loading berputar untuk tombol atau proses tunggu singkat
 const LoadingSpinner = ({ text = 'Memuat...', size = 'default' }) => {
   const sizes = {
     small: 'h-4 w-4',

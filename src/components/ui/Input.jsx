@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Eye, EyeOff } from 'lucide-react';
 
+// komponen input form standar, sudah ada tombol intip password dan pesan error
 const Input = ({
   label,
   id,

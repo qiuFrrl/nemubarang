@@ -100,6 +100,7 @@ const AdminClaimsPage = () => {
     return () => clearTimeout(timer)
   }, [successToast])
 
+  // ambil semua data klaim beserta detail barang dan profil pengklaim (termasuk foto KPM/KTP)
   const fetchClaims = async () => {
     setLoading(true)
     setError(null)
@@ -173,7 +174,7 @@ const AdminClaimsPage = () => {
     }
   }
 
-  // Execute Decision (Approved or Rejected)
+  // proses persetujuan atau penolakan klaim; kalau disetujui status barang ikut jadi claimed
   const handleExecuteDecision = async () => {
     if (!confirmModal) return
     const { type, claim } = confirmModal
@@ -267,7 +268,7 @@ const AdminClaimsPage = () => {
     }
   }
 
-  // Execute Physical Handover ("Serah Terima Fisik")
+  // tandai barang sudah diambil secara fisik oleh pemilik di posko (status jadi returned)
   const handleExecuteHandover = async (claim) => {
     const itemId = claim.items?.id
     if (!itemId) return
@@ -700,6 +701,7 @@ const AdminClaimsPage = () => {
       {/* ══════════════════════════════════════════════════════════
           MODAL 1: EXPLICIT CONFIRMATION GUARDRAIL (Approve / Reject / Handover)
           ══════════════════════════════════════════════════════════ */}
+      {/* modal konfirmasi persetujuan, penolakan, atau serah terima barang */}
       {confirmModal && (
         <div
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4 animate-fade-in"
@@ -865,9 +867,7 @@ const AdminClaimsPage = () => {
         </div>
       )}
 
-      {/* ══════════════════════════════════════════════════════════
-          MODAL 2: SPLIT-VIEW INSPECTION MODAL (KPM Image + Full Profile Context)
-          ══════════════════════════════════════════════════════════ */}
+      {/* modal split-view untuk bandingkan foto KPM/KTP dengan data klaim */}
       {inspectClaim && (
         <div
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-sm p-4 animate-fade-in"

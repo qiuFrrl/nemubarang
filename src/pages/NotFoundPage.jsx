@@ -1,6 +1,7 @@
 import { Home, Search } from 'lucide-react';
 import Button from '../components/ui/Button';
 
+// halaman 404 kalau user membuka alamat URL yang tidak ada
 const NotFoundPage = () => {
   return (
     <div className="flex min-h-[75vh] items-center justify-center px-4 animate-fade-in">

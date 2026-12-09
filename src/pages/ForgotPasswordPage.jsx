@@ -8,6 +8,7 @@ import Input from '../components/ui/Input'
 import Button from '../components/ui/Button'
 import { KeyRound, AlertCircle, ArrowLeft, CheckCircle2, Mail } from 'lucide-react'
 
+// halaman lupa password untuk kirim link pemulihan ke email user
 const ForgotPasswordPage = () => {
   const { resetPassword } = useAuth()
   const [serverError, setServerError] = useState('')
@@ -20,6 +21,7 @@ const ForgotPasswordPage = () => {
     formState: { errors, isSubmitting },
   } = useForm({ resolver: zodResolver(forgotPasswordSchema) })
 
+  // kirim link reset password ke email yang diketik
   const onSubmit = async ({ email }) => {
     setServerError('')
     try {

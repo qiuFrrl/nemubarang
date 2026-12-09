@@ -18,6 +18,7 @@ import {
   ShieldCheck,
 } from 'lucide-react'
 
+// halaman daftar akun baru sekaligus unggah foto KPM/KTP satu kali
 const RegisterPage = () => {
   const { signUp } = useAuth()
   const navigate = useNavigate()
@@ -28,6 +29,7 @@ const RegisterPage = () => {
   const [identityPreview, setIdentityPreview] = useState(null)
   const [identityError, setIdentityError] = useState('')
 
+  // simpan file foto identitas yang lolos validasi dan buat preview-nya
   const handleSelectIdentity = (file) => {
     if (identityPreview) URL.revokeObjectURL(identityPreview)
     setIdentityFile(file)
@@ -35,12 +37,14 @@ const RegisterPage = () => {
     setIdentityError('')
   }
 
+  // hapus foto identitas dari preview kalau user mau ganti foto
   const removeIdentityPhoto = () => {
     setIdentityFile(null)
     if (identityPreview) URL.revokeObjectURL(identityPreview)
     setIdentityPreview(null)
   }
 
+  // upload foto KPM/KTP ke folder identities di bucket item-photos Supabase
   const uploadIdentityPhoto = async (file) => {
     const ext = file.name.split('.').pop()
     const fileName = `identities/${Date.now()}-${Math.random().toString(36).slice(2)}.${ext}`
@@ -66,6 +70,7 @@ const RegisterPage = () => {
     resolver: zodResolver(registerSchema),
   })
 
+  // validasi foto wajib ada, upload fotonya dulu, lalu daftarkan akun ke Supabase
   const onSubmit = async ({ fullName, email, phone, password }) => {
     setServerError('')
     setIdentityError('')

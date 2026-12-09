@@ -3,11 +3,13 @@ import { supabase } from '../lib/supabaseClient'
 
 const AuthContext = createContext(null)
 
+// provider global untuk menyimpan status login dan profil user yang sedang aktif
 export const AuthProvider = ({ children }) => {
   const [session, setSession] = useState(null)
   const [profile, setProfile] = useState(null)
   const [loading, setLoading] = useState(true)
 
+  // ambil data profil user dari tabel profiles berdasarkan id
   const fetchProfile = async (userId) => {
     const { data, error } = await supabase
       .from('profiles')
@@ -17,6 +19,7 @@ export const AuthProvider = ({ children }) => {
     if (!error) setProfile(data)
   }
 
+  // cek sesi login saat pertama kali buka web dan pantau kalau login/logout
   useEffect(() => {
     supabase.auth.getSession().then(({ data }) => {
       setSession(data.session)
@@ -33,6 +36,7 @@ export const AuthProvider = ({ children }) => {
     return () => listener.subscription.unsubscribe()
   }, [])
 
+  // daftar akun baru beserta metadata nama, nomor hp, dan link foto KPM/KTP
   const signUp = ({ email, password, fullName, phone, identityPhotoUrl }) =>
     supabase.auth.signUp({
       email,
@@ -46,16 +50,20 @@ export const AuthProvider = ({ children }) => {
       },
     })
 
+  // login pakai email dan password
   const signIn = ({ email, password }) =>
     supabase.auth.signInWithPassword({ email, password })
 
+  // logout dari akun
   const signOut = () => supabase.auth.signOut()
 
+  // kirim email link untuk reset password
   const resetPassword = (email) =>
     supabase.auth.resetPasswordForEmail(email, {
       redirectTo: `${window.location.origin}/reset-password`,
     })
 
+  // simpan password baru ke akun user
   const updatePassword = (newPassword) =>
     supabase.auth.updateUser({ password: newPassword })
 

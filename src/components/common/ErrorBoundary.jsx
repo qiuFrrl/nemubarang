@@ -1,6 +1,7 @@
 import React from 'react'
 import { AlertTriangle, RefreshCw, Home } from 'lucide-react'
 
+// penangkap error React supaya halaman tidak langsung blank putih kalau ada bug render
 class ErrorBoundary extends React.Component {
   constructor(props) {
     super(props)
@@ -15,6 +16,7 @@ class ErrorBoundary extends React.Component {
     console.error('ErrorBoundary caught an unhandled error:', error, errorInfo)
   }
 
+  // muat ulang halaman saat user klik tombol Coba Lagi / Muat Ulang
   handleReload = () => {
     this.setState({ hasError: false, error: null })
     window.location.reload()

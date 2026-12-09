@@ -69,6 +69,7 @@ const formatDate = (dateStr) => {
   })
 }
 
+// halaman katalog barang hilang & temuan lengkap dengan pencarian dan filter
 const ItemsPage = () => {
   const [searchParams, setSearchParams] = useSearchParams()
   const initialQuery = searchParams.get('q') || ''
@@ -89,6 +90,7 @@ const ItemsPage = () => {
     }
   }, [searchParams])
 
+  // ambil data barang dari Supabase berdasarkan filter kategori, jenis, dan urutan
   const fetchItems = async () => {
     setLoading(true)
     setError(null)
@@ -122,6 +124,7 @@ const ItemsPage = () => {
     fetchItems()
   }, [filterKategori, filterType, sortBy])
 
+  // saring daftar barang di browser berdasarkan kata kunci pencarian
   const filteredItems = items.filter((item) => {
     if (!searchQuery.trim()) return true
     const q = searchQuery.toLowerCase()
@@ -134,7 +137,7 @@ const ItemsPage = () => {
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8 animate-fade-in">
-      {/* Page Header */}
+      {/* bagian header judul halaman daftar barang & tombol lapor */}
       <div className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h1 className="text-3xl font-bold text-gray-900">Daftar Barang</h1>
@@ -148,9 +151,9 @@ const ItemsPage = () => {
         </Button>
       </div>
 
-      {/* Search & Filters */}
+      {/* kotak pencarian dan filter kategori/jenis/urutan */}
       <div className="mb-8 rounded-2xl border border-gray-100 bg-white p-5 shadow-sm sm:p-6">
-        {/* Search Bar */}
+        {/* input kata kunci pencarian */}
         <div className="relative">
           <Search className="absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-gray-400" />
           <input
@@ -175,7 +178,7 @@ const ItemsPage = () => {
           )}
         </div>
 
-        {/* Filter Row */}
+        {/* baris dropdown filter kategori, jenis barang, dan urutan */}
         <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:items-center">
           <div className="flex items-center gap-2 text-sm font-semibold text-gray-600">
             <SlidersHorizontal className="h-4 w-4 text-blue-600" />
@@ -232,7 +235,7 @@ const ItemsPage = () => {
         </div>
       </div>
 
-      {/* Content */}
+      {/* bagian daftar kartu barang (atau skeleton loading / pesan kosong) */}
       {loading ? (
         <ItemCardSkeleton count={6} />
       ) : error ? (

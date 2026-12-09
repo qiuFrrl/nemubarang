@@ -1,5 +1,6 @@
 import { Heart, Search } from 'lucide-react';
 
+// bagian kaki halaman (footer) dengan tahun otomatis
 const Footer = () => {
   const currentYear = new Date().getFullYear();
 

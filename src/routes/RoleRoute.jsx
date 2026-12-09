@@ -1,6 +1,7 @@
 import { Navigate, Outlet } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 
+// pelindung halaman berdasarkan role (misal khusus admin)
 const RoleRoute = ({ allowedRoles = [] }) => {
   const { userRole, loading } = useAuth()
 

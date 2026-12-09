@@ -17,11 +17,13 @@ import guideAudio from '../assets/audio/3_03 PM (mp3cut.net).mp3'
 import campusPhoto from '../assets/images/unsri_landmark_idl.jpg'
 import Button from '../components/ui/Button'
 
+// halaman panduan: video tutorial + audio backsound, tata cara, tabel posko, peta, dan catatan DOM
 const PanduanPage = () => {
   const videoRef = useRef(null)
   const audioRef = useRef(null)
   const [backsoundEnabled, setBacksoundEnabled] = useState(true)
 
+  // putar backsound audio otomatis saat video diputar
   const handleVideoPlay = () => {
     if (backsoundEnabled && audioRef.current) {
       audioRef.current.volume = 0.4
@@ -29,12 +31,14 @@ const PanduanPage = () => {
     }
   }
 
+  // jeda backsound audio saat video dijeda atau selesai
   const handleVideoPauseOrEnd = () => {
     if (audioRef.current) {
       audioRef.current.pause()
     }
   }
 
+  // tombol untuk nyalakan atau matikan musik backsound video
   const toggleBacksound = () => {
     const next = !backsoundEnabled
     setBacksoundEnabled(next)
@@ -47,6 +51,7 @@ const PanduanPage = () => {
     }
   }
 
+  // muat catatan pengingat dari localStorage lalu tampilkan lewat DOM langsung
   useEffect(() => {
     const savedNote = localStorage.getItem('nemubarang_personal_note')
     const noteTextEl = document.getElementById('dom-note-text')
@@ -58,6 +63,7 @@ const PanduanPage = () => {
     }
   }, [])
 
+  // minta input catatan pakai prompt(), validasi pakai alert(), lalu ubah teks lewat DOM
   const handleWriteNote = () => {
     const currentText = localStorage.getItem('nemubarang_personal_note') || ''
     const input = window.prompt(
@@ -83,6 +89,7 @@ const PanduanPage = () => {
     window.alert('Catatan pengingat berhasil disimpan!')
   }
 
+  // hapus catatan setelah dikonfirmasi pakai confirm() lalu reset teks lewat DOM
   const handleDeleteNote = () => {
     const saved = localStorage.getItem('nemubarang_personal_note')
     if (!saved) {
@@ -106,6 +113,7 @@ const PanduanPage = () => {
 
   return (
     <div className="mx-auto max-w-5xl px-4 py-10 sm:px-6 lg:px-8 animate-fade-in space-y-8">
+      {/* bagian header halaman panduan */}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <span className="inline-flex items-center gap-1.5 rounded-full bg-blue-50 border border-blue-200 px-3 py-1 text-xs font-semibold text-blue-700 mb-3">
@@ -123,6 +131,7 @@ const PanduanPage = () => {
         </Button>
       </div>
 
+      {/* bagian pemutar video panduan dan audio backsound */}
       <section className="rounded-2xl border border-gray-200 bg-white p-5 sm:p-6 shadow-xs space-y-5">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="flex items-center gap-2.5">
@@ -188,6 +197,7 @@ const PanduanPage = () => {
         </div>
       </section>
 
+      {/* bagian daftar langkah klaim (ol) dan syarat serah terima (ul) */}
       <div className="grid gap-6 md:grid-cols-2">
         <section className="rounded-2xl border border-gray-200 bg-white p-6 shadow-xs">
           <h2 className="text-lg font-bold text-gray-900 mb-4 flex items-center gap-2">
@@ -217,6 +227,7 @@ const PanduanPage = () => {
         </section>
       </div>
 
+      {/* bagian tabel jadwal posko satpam dan kotak info float gambar */}
       <section className="rounded-2xl border border-gray-200 bg-white p-6 shadow-xs space-y-4">
         <div className="flex items-center gap-2">
           <Clock className="h-5 w-5 text-blue-600" aria-hidden="true" />
@@ -263,6 +274,7 @@ const PanduanPage = () => {
         </div>
       </section>
 
+      {/* bagian peta lokasi kampus UNSRI Indralaya pakai iframe */}
       <section className="rounded-2xl border border-gray-200 bg-white p-6 shadow-xs space-y-4">
         <div className="flex items-center gap-2">
           <MapPin className="h-5 w-5 text-blue-600" aria-hidden="true" />
@@ -279,6 +291,7 @@ const PanduanPage = () => {
         </div>
       </section>
 
+      {/* bagian catatan pengingat pribadi pakai prompt/confirm/alert dan manipulasi DOM */}
       <section className="rounded-2xl border border-gray-200 bg-white p-6 shadow-xs space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="flex items-center gap-2">

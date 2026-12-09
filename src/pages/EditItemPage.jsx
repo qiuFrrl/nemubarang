@@ -42,6 +42,7 @@ const STATUS_OPTIONS = [
   { value: 'returned', label: 'Diserahkan (Returned)' },
 ]
 
+// halaman ubah atau hapus laporan barang (khusus pemilik laporan atau admin)
 const EditItemPage = () => {
   const { id } = useParams()
   const navigate = useNavigate()
@@ -131,6 +132,7 @@ const EditItemPage = () => {
     }
   }, [id, user, isAdmin, reset])
 
+  // simpan foto baru yang dipilih ke state preview
   const handleSelectImage = (file) => {
     if (imagePreview) URL.revokeObjectURL(imagePreview)
     setImageFile(file)
@@ -148,6 +150,7 @@ const EditItemPage = () => {
     setExistingImageUrl(null)
   }
 
+  // upload foto baru ke Supabase Storage
   const uploadImage = async (file) => {
     const ext = file.name.split('.').pop()
     const fileName = `${user.id}/${Date.now()}.${ext}`
@@ -165,6 +168,7 @@ const EditItemPage = () => {
     return urlData.publicUrl
   }
 
+  // simpan perubahan data barang ke tabel items
   const onSubmit = async (formData) => {
     setServerError(null)
 
@@ -201,6 +205,7 @@ const EditItemPage = () => {
     }
   }
 
+  // hapus laporan barang secara permanen setelah dikonfirmasi
   const handleDelete = async () => {
     setDeleting(true)
     setServerError(null)
@@ -268,7 +273,7 @@ const EditItemPage = () => {
 
   return (
     <div className="mx-auto max-w-2xl px-4 py-8 sm:px-6 animate-fade-in">
-      {/* Back button */}
+      {/* tombol kembali ke halaman detail */}
       <button
         onClick={() => navigate(-1)}
         className="mb-6 flex items-center gap-2 text-sm font-medium text-gray-500 hover:text-blue-600 transition-colors rounded-lg hover:bg-gray-50 px-3 py-1.5 -ml-3"
@@ -277,6 +282,7 @@ const EditItemPage = () => {
         Kembali ke Detail
       </button>
 
+      {/* kotak form edit data barang + tombol hapus */}
       <div className="rounded-2xl border border-gray-100 bg-white p-6 shadow-lg shadow-gray-100/50 sm:p-8">
         <div className="flex items-start justify-between mb-6">
           <div className="flex items-start gap-4">

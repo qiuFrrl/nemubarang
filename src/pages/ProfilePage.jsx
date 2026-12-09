@@ -20,6 +20,7 @@ import Input from '../components/ui/Input'
 import Button from '../components/ui/Button'
 import LoadingSpinner from '../components/ui/LoadingSpinner'
 
+// halaman profil akun user: lihat data akun, ubah nama/hp, dan ganti password
 const ProfilePage = () => {
   const { user, profile, fetchProfile, signOut, updatePassword } = useAuth()
   const [submitError, setSubmitError] = useState('')
@@ -50,6 +51,7 @@ const ProfilePage = () => {
     defaultValues: { password: '', confirmPassword: '' },
   })
 
+  // simpan perubahan nama lengkap dan nomor telepon ke tabel profiles
   const onSubmit = async (formData) => {
     setSubmitError('')
     setSubmitSuccess(false)
@@ -81,6 +83,7 @@ const ProfilePage = () => {
     setTimeout(() => setSubmitSuccess(false), 3000)
   }
 
+  // simpan kata sandi baru langsung lewat AuthContext
   const onPasswordSubmit = async ({ password }) => {
     setPasswordError('')
     setPasswordSuccess(false)
@@ -132,7 +135,7 @@ const ProfilePage = () => {
 
   return (
     <div className="mx-auto max-w-2xl px-4 py-10 sm:px-6 lg:px-8 animate-fade-in">
-      {/* Header */}
+      {/* bagian header profil saya */}
       <div className="mb-8 flex items-center gap-4">
         <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-blue-600 shadow-sm">
           <UserCircle className="h-7 w-7 text-white" />
@@ -143,7 +146,7 @@ const ProfilePage = () => {
         </div>
       </div>
 
-      {/* Info Akun (Read-Only) */}
+      {/* kartu info akun (email, role, tanggal gabung) */}
       <div className="mb-6 rounded-2xl border border-gray-100 bg-white p-6 shadow-sm">
         <h2 className="mb-5 text-base font-bold text-gray-900">Informasi Akun</h2>
         <div className="space-y-4">
@@ -181,7 +184,7 @@ const ProfilePage = () => {
         </div>
       </div>
 
-      {/* Edit Form */}
+      {/* form ubah nama lengkap dan nomor telepon */}
       <div className="rounded-2xl border border-gray-100 bg-white p-6 shadow-sm">
         <h2 className="mb-5 text-base font-bold text-gray-900">Edit Profil</h2>
 
@@ -246,7 +249,7 @@ const ProfilePage = () => {
         </form>
       </div>
 
-      {/* Keamanan & Sesi Akun */}
+      {/* bagian keamanan akun: ganti kata sandi dan tombol logout */}
       <div className="mt-6 rounded-2xl border border-gray-100 bg-white p-6 shadow-sm">
         <h2 className="mb-4 text-base font-bold text-gray-900">Keamanan & Sesi Akun</h2>
         <div className="space-y-4">

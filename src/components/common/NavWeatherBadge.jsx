@@ -9,6 +9,7 @@ import {
   CloudLightning,
 } from 'lucide-react'
 
+// pilih ikon cuaca berdasarkan kode cuaca dari Open-Meteo
 const getWeatherIcon = (code) => {
   if (code === 0) return Sun
   if ([1, 2].includes(code)) return CloudSun
@@ -20,9 +21,11 @@ const getWeatherIcon = (code) => {
   return Cloud
 }
 
+// badge suhu cuaca singkat di navbar untuk wilayah UNSRI Indralaya
 const NavWeatherBadge = () => {
   const [weather, setWeather] = useState(null)
 
+  // ambil data suhu terkini dari API Open-Meteo saat komponen dimuat
   useEffect(() => {
     const fetchWeather = async () => {
       try {

@@ -1,5 +1,6 @@
 import { z } from 'zod'
 
+// aturan validasi form edit profil (nama lengkap dan nomor hp format 08)
 export const profileSchema = z.object({
   full_name: z
     .string()

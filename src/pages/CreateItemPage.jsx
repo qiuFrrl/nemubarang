@@ -32,6 +32,7 @@ const TYPE_LABELS = {
   lost: 'Barang Hilang',
 }
 
+// halaman buat laporan barang hilang atau temuan baru
 const CreateItemPage = () => {
   const navigate = useNavigate()
   const { user } = useAuth()
@@ -62,6 +63,7 @@ const CreateItemPage = () => {
 
   const selectedType = watch('type', 'found')
 
+  // simpan foto barang yang lolos validasi ke state preview
   const handleSelectImage = (file) => {
     if (imagePreview) URL.revokeObjectURL(imagePreview)
     setImageFile(file)
@@ -69,12 +71,14 @@ const CreateItemPage = () => {
     setImageError('')
   }
 
+  // hapus foto barang dari preview
   const removeImage = () => {
     setImageFile(null)
     if (imagePreview) URL.revokeObjectURL(imagePreview)
     setImagePreview(null)
   }
 
+  // upload foto barang ke bucket item-photos Supabase
   const uploadImage = async (file) => {
     const ext = file.name.split('.').pop()
     const fileName = `${user.id}/${Date.now()}.${ext}`
@@ -92,6 +96,7 @@ const CreateItemPage = () => {
     return urlData.publicUrl
   }
 
+  // simpan laporan barang baru ke tabel items Supabase
   const onSubmit = async (formData) => {
     setServerError(null)
 
@@ -132,6 +137,7 @@ const CreateItemPage = () => {
   return (
     <div className="mx-auto max-w-2xl px-4 py-8 sm:px-6 animate-fade-in">
       {/* Back */}
+      {/* tombol kembali ke halaman sebelumnya */}
       <button
         onClick={() => navigate(-1)}
         className="mb-6 flex items-center gap-2 text-sm font-medium text-gray-500 hover:text-blue-600 transition-colors rounded-lg hover:bg-gray-50 px-3 py-1.5 -ml-3"
@@ -140,6 +146,7 @@ const CreateItemPage = () => {
         Kembali
       </button>
 
+      {/* kotak form buat laporan barang baru */}
       <div className="rounded-2xl border border-gray-100 bg-white p-6 shadow-lg shadow-gray-100/50 sm:p-8">
         {/* Icon Header */}
         <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-blue-600 shadow-sm mb-5">

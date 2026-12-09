@@ -8,10 +8,12 @@ import Input from '../components/ui/Input'
 import Button from '../components/ui/Button'
 import { LogIn, AlertCircle } from 'lucide-react'
 
+// halaman masuk akun user
 const LoginPage = () => {
   const { signIn } = useAuth()
   const navigate = useNavigate()
   const location = useLocation()
+  // simpan halaman tujuan sebelum user disuruh login agar nanti balik ke sana
   const redirectTo =
     typeof location.state?.from === 'string'
       ? location.state.from
@@ -24,6 +26,7 @@ const LoginPage = () => {
     formState: { errors, isSubmitting },
   } = useForm({ resolver: zodResolver(loginSchema) })
 
+  // proses login dan tampilkan pesan yang jelas kalau email belum dikonfirmasi
   const onSubmit = async (values) => {
     setServerError('')
     const { error } = await signIn(values)

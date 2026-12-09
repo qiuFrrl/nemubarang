@@ -1,6 +1,7 @@
 import { Navigate, Outlet, useLocation } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 
+// pelindung halaman agar cuma user yang sudah login yang bisa masuk
 const ProtectedRoute = () => {
   const { user, loading } = useAuth()
   const location = useLocation()

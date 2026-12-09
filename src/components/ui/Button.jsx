@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 
+// komponen tombol serbaguna: jadi <Link> kalau ada prop "to", atau <button> biasa
 const Button = ({
   children,
   type = 'button',

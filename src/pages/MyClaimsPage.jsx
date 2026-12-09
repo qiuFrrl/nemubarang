@@ -48,6 +48,7 @@ const formatDate = (dateStr) => {
   })
 }
 
+// halaman daftar klaim yang pernah diajukan oleh user beserta statusnya
 const MyClaimsPage = () => {
   const { user } = useAuth()
   const [claims, setClaims] = useState([])
@@ -57,6 +58,7 @@ const MyClaimsPage = () => {
   const [cancellingId, setCancellingId] = useState(null)
   const [showCancelModal, setShowCancelModal] = useState(null)
 
+  // ambil daftar klaim milik user yang sedang login beserta data barangnya
   const fetchClaims = async () => {
     setLoading(true)
     setError(null)
@@ -92,6 +94,7 @@ const MyClaimsPage = () => {
     return () => window.removeEventListener('keydown', handleKeyDown)
   }, [showCancelModal])
 
+  // batalkan klaim yang masih berstatus pending
   const handleCancelClaim = async (claimId) => {
     setCancellingId(claimId)
 
@@ -122,7 +125,7 @@ const MyClaimsPage = () => {
 
   return (
     <div className="mx-auto max-w-4xl px-4 py-8 sm:px-6 lg:px-8 animate-fade-in">
-      {/* Header */}
+      {/* bagian header halaman klaim saya */}
       <div className="mb-8 flex items-start gap-4">
         <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-blue-600 shadow-sm flex-shrink-0">
           <ClipboardList className="h-6 w-6 text-white" />
@@ -135,7 +138,7 @@ const MyClaimsPage = () => {
         </div>
       </div>
 
-      {/* Summary Cards */}
+      {/* 3 kartu ringkasan status yang bisa diklik buat filter */}
       <div className="mb-8 grid gap-3 sm:gap-4 grid-cols-3">
         <button
           type="button"
@@ -207,7 +210,7 @@ const MyClaimsPage = () => {
         </select>
       </div>
 
-      {/* Content */}
+      {/* daftar kartu riwayat klaim user */}
       {loading ? (
         <ClaimsListSkeleton count={3} />
       ) : error ? (
@@ -360,7 +363,7 @@ const MyClaimsPage = () => {
         </div>
       )}
 
-      {/* Cancel Confirmation Modal */}
+      {/* modal konfirmasi sebelum membatalkan klaim */}
       {showCancelModal !== null && (
         <div
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4"

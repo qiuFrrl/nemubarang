@@ -1,5 +1,6 @@
 import { z } from 'zod'
 
+// aturan validasi jawaban verifikasi saat user mengajukan klaim barang
 export const claimSchema = z.object({
   message: z
     .string()

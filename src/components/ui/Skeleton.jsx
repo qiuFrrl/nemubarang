@@ -1,5 +1,6 @@
 import React from 'react'
 
+// kotak placeholder abu-abu berkedip saat data masih dimuat
 export const Skeleton = ({ className = '', ...props }) => {
   return (
     <div
@@ -9,6 +10,7 @@ export const Skeleton = ({ className = '', ...props }) => {
   )
 }
 
+// skeleton loading berbentuk grid kartu barang untuk halaman katalog
 export const ItemCardSkeleton = ({ count = 6 }) => {
   return (
     <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
@@ -36,6 +38,7 @@ export const ItemCardSkeleton = ({ count = 6 }) => {
   )
 }
 
+// skeleton loading untuk halaman detail barang
 export const ItemDetailSkeleton = () => {
   return (
     <div className="grid gap-8 lg:grid-cols-5 animate-fade-in">
@@ -86,6 +89,7 @@ export const ItemDetailSkeleton = () => {
   )
 }
 
+// skeleton loading untuk kartu statistik dan daftar aktivitas di dashboard
 export const DashboardSkeleton = () => {
   return (
     <div className="space-y-8 animate-fade-in">
@@ -143,6 +147,7 @@ export const DashboardSkeleton = () => {
   )
 }
 
+// skeleton loading untuk daftar klaim user maupun admin
 export const ClaimsListSkeleton = ({ count = 3 }) => {
   return (
     <div className="space-y-4 animate-fade-in">
@@ -173,6 +178,7 @@ export const ClaimsListSkeleton = ({ count = 3 }) => {
   )
 }
 
+// skeleton loading berbentuk tabel untuk daftar pengguna admin
 export const TableSkeleton = ({ rows = 5, cols = 4 }) => {
   return (
     <div className="overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-xs animate-fade-in">
@@ -198,6 +204,7 @@ export const TableSkeleton = ({ rows = 5, cols = 4 }) => {
   )
 }
 
+// skeleton loading untuk daftar masukan/feedback user
 export const FeedbackListSkeleton = ({ count = 3 }) => {
   return (
     <div className="space-y-4 animate-fade-in">

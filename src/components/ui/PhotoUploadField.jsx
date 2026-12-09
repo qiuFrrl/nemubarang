@@ -7,6 +7,7 @@ const MAX_FILE_SIZE = 5 * 1024 * 1024
 const SKIP_COMPRESS_SIZE = 1.5 * 1024 * 1024
 const MAX_HD_DIMENSION = 1920
 
+// komponen upload foto + kamera langsung + kompresi HD otomatis
 const PhotoUploadField = ({
   previewUrl,
   onSelectFile,
@@ -27,6 +28,7 @@ const PhotoUploadField = ({
   const [facingMode, setFacingMode] = useState('environment')
   const [cameraReady, setCameraReady] = useState(false)
 
+  // matikan aliran kamera biar lampu webcam/kamera HP tidak nyala terus
   const stopCameraStream = () => {
     if (streamRef.current) {
       streamRef.current.getTracks().forEach((track) => track.stop())
@@ -35,10 +37,12 @@ const PhotoUploadField = ({
     setCameraReady(false)
   }
 
+  // nyalakan kamera saat modal kamera dibuka
   useEffect(() => {
     return () => stopCameraStream()
   }, [])
 
+  // nyalakan kamera saat modal kamera dibuka
   useEffect(() => {
     if (!cameraOpen) return
 
@@ -86,6 +90,7 @@ const PhotoUploadField = ({
     }
   }, [cameraOpen, facingMode])
 
+  // nyalakan kamera saat modal kamera dibuka
   useEffect(() => {
     if (!cameraOpen) return
     const handleKeyDown = (e) => {
@@ -97,6 +102,7 @@ const PhotoUploadField = ({
     return () => window.removeEventListener('keydown', handleKeyDown)
   }, [cameraOpen])
 
+  // kecilkan dan kompres foto pakai canvas supaya tetap HD tapi ukuran di bawah 5MB
   const compressToHD = (img, originalFile, quality) =>
     new Promise((resolve) => {
       let width = img.naturalWidth || img.width
@@ -143,6 +149,7 @@ const PhotoUploadField = ({
       )
     })
 
+  // cek tipe file (hanya jpg/png/webp), cek apakah benar gambar, lalu kompres jika perlu
   const validateAndSelectFile = (file) => {
     if (!file) return
 
@@ -191,6 +198,7 @@ const PhotoUploadField = ({
     if (file) validateAndSelectFile(file)
   }
 
+  // buka modal kamera atau pakai input kamera bawaan HP kalau browser tidak mendukung
   const handleOpenCamera = () => {
     if (!navigator.mediaDevices?.getUserMedia) {
       cameraFallbackRef.current?.click()
@@ -199,6 +207,7 @@ const PhotoUploadField = ({
     setCameraOpen(true)
   }
 
+  // ambil foto dari tampilan video kamera ke canvas lalu jadikan file jpg
   const handleCapturePhoto = () => {
     const video = videoRef.current
     if (!video || !cameraReady) return

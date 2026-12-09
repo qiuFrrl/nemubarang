@@ -7,8 +7,10 @@ import App from './App';
 import './index.css';
 import { Analytics } from '@vercel/analytics/react'
 
+// ambil elemen root dari index.html untuk merender aplikasi React
 const rootElement = document.getElementById('root');
 
+// render komponen utama dengan pembungkus ErrorBoundary, Router, dan AuthProvider
 createRoot(rootElement).render(
   <StrictMode>
     <ErrorBoundary>
